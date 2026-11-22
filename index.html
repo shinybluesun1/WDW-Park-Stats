@@ -17,7 +17,7 @@
 :root{--bg:#0d0b1a;--panel:#17142b;--panel2:#201c3a;--line:#2e2950;--text:#f3efff;--muted:#a59fc4;--accent:#ff4fa3;--accent2:#3de3ff;--gold:#ffd23f;--good:#5dff9d;--r:16px}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:"Space Grotesk",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;height:100%;overflow:hidden;overscroll-behavior:none}
-body{position:fixed;inset:0;height:var(--app-h,auto);display:flex;flex-direction:column;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);background:var(--bg)}
+body{position:fixed;inset:0;display:flex;flex-direction:column;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);background:var(--bg)}
 #scroller{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-top:env(safe-area-inset-top);padding-bottom:24px;background:radial-gradient(1200px 500px at 50% -200px,#3a1d5c55,transparent),var(--bg)}
 header{padding:16px 16px 4px;text-align:center}
 h1{font-family:Monoton,cursive;font-weight:400;font-size:clamp(24px,8vw,34px);margin:0;background:linear-gradient(90deg,var(--accent),var(--gold),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -139,7 +139,7 @@ nav button.on{color:var(--accent)}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:var(--text);color:var(--bg);padding:11px 14px 11px 16px;border-radius:12px;font-size:14px;display:flex;gap:14px;align-items:center;transition:.2s;z-index:30;max-width:92vw}
 #toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
 #toast button{background:none;border:0;color:var(--accent);font:inherit;font-weight:700;cursor:pointer}
-#sheet{position:fixed;top:0;left:0;right:0;height:var(--app-h,100%);background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:20}
+#sheet{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:20}
 #sheet.show{display:flex}
 .sheet-card{background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;width:100%;max-width:640px;max-height:88vh;overflow:auto;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
 .sheet-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -149,8 +149,11 @@ nav button.on{color:var(--accent)}
 .btnrow{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
 .btnrow .btn{flex:1}
 /* Home-screen apps: 100vh is the full screen there, even when iOS under-reports the viewport */
-html.standalone body{height:var(--app-h,100vh)}
-html.standalone #sheet{height:var(--app-h,100vh)}
+/* iOS 26 home-screen bug (WebKit 301108): the viewport comes up one status bar short
+   while the page is shorter than the screen. Making the page screen-height brings the full viewport back.
+   min() caps it at the real screen so phones without the bug don't get extra height. */
+@media (display-mode: standalone){html{min-height:min(100lvh,calc(100% + env(safe-area-inset-top)))}}
+html.standalone{min-height:min(100lvh,calc(100% + env(safe-area-inset-top)))}
 @media (min-width:700px){
   main,#lineBanner{max-width:980px}
   .rides{grid-template-columns:repeat(3,1fr)}
@@ -252,7 +255,7 @@ html.standalone #sheet{height:var(--app-h,100vh)}
 (() => {
 "use strict";
 const KEY = "parkStats.v2", OLD_KEY = "cosmicSongTracker.v1";
-const APP_VERSION = "2026-11-22.3";
+const APP_VERSION = "2026-11-22.6";
 const COLORS = ["#ff4fa3","#3de3ff","#ffd23f","#5dff9d","#b78cff","#ff8a3d","#4f8bff","#ff5f5f","#c6ff3d","#3dffd0","#ff9be0","#9aa7ff"];
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const $ = id => document.getElementById(id);
@@ -484,7 +487,16 @@ function toast(msg, label, fn){
   toastTimer = setTimeout(() => $("toast").classList.remove("show"), 4500);
 }
 function openSheet(title, html){ $("toast").classList.remove("show"); $("sheetTitle").textContent = title; $("sheetBody").innerHTML = html; $("sheet").classList.add("show"); return $("sheetBody"); }
-function closeSheet(){ $("sheet").classList.remove("show"); $("sheetBody").innerHTML = ""; }
+function closeSheet(){ const a = document.activeElement; if (a && a.blur && $("sheet").contains(a)) a.blur(); $("sheet").classList.remove("show"); $("sheetBody").innerHTML = ""; resetScroll(); }
+/* iPhone: focusing a field can shift the whole page, which makes taps land in the wrong place.
+   Focus fields only during the tap itself (so the keyboard opens) and never let the page stay shifted. */
+function focusNow(el){ try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (e2) {} } resetScroll(); }
+function resetScroll(){
+  if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
+  if (document.documentElement.scrollTop) document.documentElement.scrollTop = 0;
+  if (document.body.scrollTop) document.body.scrollTop = 0;
+}
+document.addEventListener("focusout", () => { setTimeout(resetScroll, 50); setTimeout(resetScroll, 350); });
 $("sheet").addEventListener("click", e => { if (e.target.id === "sheet") closeSheet(); });
 
 function confirmBox(msg, label, fn, keepLabel, title){
@@ -506,11 +518,11 @@ function openForm(title, fields, onSave, opts){
   }).join("") + (opts.extraHtml || "") +
     `<div class="btnrow">${opts.onDelete ? '<button class="btn danger" id="fDel">Delete</button>' : ""}<button class="btn pri" id="fSave">${esc(opts.saveLabel || "Save")}</button></div>`;
   const body = openSheet(title, html);
-  const first = body.querySelector("input,textarea,select"); if (first && opts.focus !== false) setTimeout(() => first.focus(), 50);
+  const first = body.querySelector("input,textarea,select"); if (first && opts.focus !== false) focusNow(first);
   body.querySelector("#fSave").onclick = () => {
     const vals = {}; fields.forEach(f => { const el = body.querySelector(`[name="${f.k}"]`); vals[f.k] = f.type === "check" ? (el.checked ? "1" : "") : el.value.trim(); });
     const missing = fields.find(f => f.req && !vals[f.k]);
-    if (missing) { body.querySelector(`[name="${missing.k}"]`).focus(); return; }
+    if (missing) { focusNow(body.querySelector(`[name="${missing.k}"]`)); return; }
     if (onSave(vals) !== false) closeSheet();
   };
   if (opts.onDelete) body.querySelector("#fDel").onclick = () => confirmBox(opts.deleteMsg || "Delete this?", opts.confirmLabel || "Delete", opts.onDelete, opts.keepLabel, opts.confirmTitle);
@@ -569,7 +581,7 @@ function startLine(id){
     <p class="note">${hasLL(r) ? "Tap <b>Merged</b> when you reach the merge point, where standby joins the Lightning Lane line. That's where Disney's posted time ends." : "Tap <b>Boarded</b> when you're in the boarding area."}</p>`);
   const go = p => { closeSheet(); S.line = { r: id, s: Date.now(), p: p || null, m: null }; save(); toast("⏳ Timer started for " + r.name); };
   body.querySelectorAll("[data-p]").forEach(c => c.onclick = () => go(+c.dataset.p));
-  body.querySelector("#lpGo").onclick = () => { const n = Math.round(+body.querySelector("#lpCustom").value); if (!n || n < 1) { body.querySelector("#lpCustom").focus(); return; } go(n); };
+  body.querySelector("#lpGo").onclick = () => { const n = Math.round(+body.querySelector("#lpCustom").value); if (!n || n < 1) { focusNow(body.querySelector("#lpCustom")); return; } go(n); };
   body.querySelector("#lpUnknown").onclick = () => go(null);
 }
 function renderLine(){
@@ -652,7 +664,7 @@ function logEdit(id){
     if (showWait) {
       if (mode === "standby") {
         const pv = body.querySelector("#leP").value.trim(), av = body.querySelector("#leA").value.trim();
-        if (av === "") { body.querySelector("#leA").focus(); toast("Add the actual wait, or pick Didn't track"); return; }
+        if (av === "") { focusNow(body.querySelector("#leA")); toast("Add the actual wait, or pick Didn't track"); return; }
         const b = Math.max(0, Math.round(+av)), keepS = e.w && e.w.tm && e.w.s && d === e.d;
         upd.w = { p: pv ? Math.round(+pv) : null, b, to, s: keepS ? e.w.s : t - b * 60000, tm: !!(e.w && e.w.tm) };
         upd.ll = undefined;
@@ -1344,7 +1356,7 @@ function renderSettings(){
     ${preInfo && preInfo.raw ? `<div class="row" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px"><div class="grow"><div>Before the last update</div><div class="t">Automatic copy from ${dLabel(ymd(new Date(preInfo.at)), { month: "short", day: "numeric" })}, before updating to ${esc(preInfo.to)}</div></div><button class="btn sm" style="flex:none" data-act="restorePre">Restore</button></div>` : ""}
   </div>`;
   h += `<h2>App</h2><div class="card"><div class="row"><div class="grow"><div>Version ${APP_VERSION}</div><div class="t">The app checks for updates each time you open it.</div></div><button class="btn sm" style="flex:none" data-act="checkUpdate">Check for updates</button></div>
-    <div class="t" style="margin-top:10px;font-family:ui-monospace,monospace;font-size:11px">Screen: ${SCREEN_INFO.used || "?"}px used · reported ${SCREEN_INFO.innerHeight || "?"} · screen ${SCREEN_INFO.screen || "?"} · safe ${SCREEN_INFO.safeTop || 0}/${SCREEN_INFO.safeBottom || 0}${SCREEN_INFO.why && SCREEN_INFO.why !== "normal" ? " · " + SCREEN_INFO.why : ""}</div></div>`;
+    <div class="t" style="margin-top:10px;font-family:ui-monospace,monospace;font-size:11px">Screen: ${SCREEN_INFO.used || "?"} used · reported ${SCREEN_INFO.innerHeight || "?"} · screen ${SCREEN_INFO.screen || "?"} · safe ${SCREEN_INFO.safeTop || 0}/${SCREEN_INFO.safeBottom || 0} · ${SCREEN_INFO.why || ""} · fixes ${SCREEN_INFO.healFixed || 0}/${SCREEN_INFO.healTries || 0} (${SCREEN_INFO.lastHeal || "none"})</div></div>`;
   h += `<h2>Danger zone</h2><div class="card"><button class="btn danger" data-act="wipe">Erase all data</button></div>`;
   T.backup += h;
   const sub = document.createElement("div"); chips(sub, SET_TABS, sstab, "sstab");
@@ -1657,45 +1669,74 @@ async function shareStats(){
 }
 
 /* ---------- screen fit ----------
-   iPhone home-screen apps sometimes report a viewport shorter than the screen
-   (by roughly the top + bottom safe areas). Measure ourselves and, when running
-   full-screen, use the real screen height. Re-check whenever things change. */
-let SCREEN_INFO = {};
+   iPhone home-screen apps can get "stuck" with a viewport shorter than the screen
+   after the keyboard closes (iOS bug). We don't stretch around it any more: the app
+   always fits the space iOS reports, and when iOS is stuck we un-stick it by hiding
+   and re-showing the page in one step, which makes iOS re-measure. */
+let SCREEN_INFO = {}, HEAL = { tries: 0, fixed: 0, last: "none" };
+const MAXVH = {};
 function safeAreas(){
   let p = document.getElementById("saProbe");
   if (!p) { p = document.createElement("div"); p.id = "saProbe"; p.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)"; document.documentElement.appendChild(p); }
   const cs = getComputedStyle(p); return { top: parseFloat(cs.paddingTop) || 0, bottom: parseFloat(cs.paddingBottom) || 0 };
 }
-function fitScreen(){
-  const ih = window.innerHeight, ch = document.documentElement.clientHeight, vv = window.visualViewport ? Math.round(visualViewport.height) : 0;
-  const standalone = navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
-  document.documentElement.classList.toggle("standalone", standalone);
-  const iphone = /iPhone|iPod/.test(navigator.userAgent), portrait = ih >= window.innerWidth;
-  const fullH = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
-  const sa = safeAreas();
-  // Let the CSS (100vh in home-screen mode) do the work, then measure what it actually gave us.
-  document.body.style.removeProperty("--app-h");
-  const cssH = Math.round(document.body.getBoundingClientRect().height);
-  if (!standalone || !iphone || cssH >= fullH - 1 || cssH > ih + 1) {
-    SCREEN_INFO = { innerHeight: ih, clientHeight: ch, visualViewport: vv, screen: fullH, safeTop: sa.top, safeBottom: sa.bottom, standalone, css: cssH, used: cssH, why: standalone ? "css full height" : "normal" };
-    return;
+function isStandalone(){ return navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches); }
+function typing(){ const a = document.activeElement; return !!a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable); }
+function orient(){ return window.innerHeight >= window.innerWidth ? "p" : "l"; }
+function expectedHeight(){
+  const o = orient(), ih = window.innerHeight;
+  MAXVH[o] = Math.max(MAXVH[o] || 0, ih);
+  // In home-screen mode on iPhone the page should fill the whole screen. If we launched
+  // already stuck, the tallest height we've seen isn't enough, so allow for the screen
+  // height when the gap is exactly a safe-area strip (the known iOS pattern).
+  if (isStandalone() && /iPhone|iPod/.test(navigator.userAgent)) {
+    const fullH = o === "p" ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+    const sa = safeAreas(), gap = fullH - ih;
+    if (gap > 0 && [sa.top, sa.bottom, sa.top + sa.bottom].some(v => v > 0 && Math.abs(gap - v) <= 3)) MAXVH[o] = Math.max(MAXVH[o], fullH);
   }
-  // Safety net: CSS still came up short. Only correct the known iOS pattern (short by a safe-area strip).
-  let h = ih, why = "normal";
-  // Known iPhone home-screen glitch: the viewport comes up short by exactly the top + bottom safe areas.
-  // Only then do we stretch to the full screen; any other shortfall is trusted (e.g. keyboard just closed).
-  const short = fullH - ih;
-  const match = [sa.top, sa.bottom, sa.top + sa.bottom].find(v => v > 0 && Math.abs(short - v) <= 3);
-  if (standalone && iphone && short > 0 && match != null) { h = fullH; why = "corrected short screen (missing " + Math.round(short) + ")"; }
-  SCREEN_INFO = { innerHeight: ih, clientHeight: ch, visualViewport: vv, screen: fullH, safeTop: sa.top, safeBottom: sa.bottom, standalone, css: cssH, used: h, why: why === "normal" ? "normal" : "safety net: " + why };
-  if (h !== cssH) document.body.style.setProperty("--app-h", h + "px");
+  return MAXVH[o];
 }
-const refit = () => { fitScreen(); setTimeout(fitScreen, 120); setTimeout(fitScreen, 500); };
-["resize", "orientationchange", "pageshow", "focus"].forEach(ev => window.addEventListener(ev, refit));
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refit(); });
-document.addEventListener("focusout", () => setTimeout(fitScreen, 300));
-if (window.visualViewport) visualViewport.addEventListener("resize", refit);
-refit();
+function healViewport(){
+  if (typing()) return false;
+  const want = expectedHeight(), before = window.innerHeight;
+  if (want - before <= 4) return false;
+  HEAL.tries++;
+  const keep = [document.getElementById("scroller"), ...document.querySelectorAll("#sheet *")].filter(el => el && el.scrollTop > 0).map(el => [el, el.scrollTop]);
+  const b = document.body;
+  b.style.display = "none"; void b.offsetHeight; b.style.display = "";
+  void b.offsetHeight;
+  keep.forEach(([el, t]) => { el.scrollTop = t; });
+  if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
+  const after = window.innerHeight;
+  if (after > before) HEAL.fixed++;
+  HEAL.last = before + " → " + after;
+  return true;
+}
+function measureScreen(){
+  const ih = window.innerHeight, sa = safeAreas(), o = orient();
+  const fullH = o === "p" ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+  const standalone = isStandalone();
+  document.documentElement.classList.toggle("standalone", standalone);
+  const used = Math.round(document.body.getBoundingClientRect().height);
+  const want = expectedHeight();
+  SCREEN_INFO = { innerHeight: ih, clientHeight: document.documentElement.clientHeight, visualViewport: window.visualViewport ? Math.round(visualViewport.height) : 0,
+    screen: fullH, safeTop: sa.top, safeBottom: sa.bottom, standalone, used, expected: want,
+    healTries: HEAL.tries, healFixed: HEAL.fixed, lastHeal: HEAL.last,
+    why: want - ih > 4 ? "iOS stuck short" : "fits" };
+}
+let healTimers = [];
+function scheduleHeal(){
+  healTimers.forEach(clearTimeout);
+  healTimers = [140, 450, 1200].map(ms => setTimeout(() => { healViewport(); measureScreen(); }, ms));
+  measureScreen();
+}
+// Screen readout used by Settings. Older code calls fitScreen(), so keep the name.
+function fitScreen(){ measureScreen(); }
+["resize", "orientationchange", "pageshow", "focus"].forEach(ev => window.addEventListener(ev, scheduleHeal));
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") scheduleHeal(); });
+document.addEventListener("focusout", scheduleHeal);
+if (window.visualViewport) visualViewport.addEventListener("resize", () => { if (!typing()) scheduleHeal(); });
+scheduleHeal();
 
 /* ---------- updates ---------- */
 let updateShown = false;
@@ -1705,8 +1746,8 @@ async function applyUpdate(){
   location.reload();
 }
 const CHECK_KEY = KEY + ".lastCheck";
-async function checkForUpdate(manual){
-  if (!manual) { let last = 0; try { last = +localStorage.getItem(CHECK_KEY) || 0; } catch (e) {} if (Date.now() - last < 6 * 3600000) return; }
+async function checkForUpdate(manual, launch){
+  if (!manual && !launch) { let last = 0; try { last = +localStorage.getItem(CHECK_KEY) || 0; } catch (e) {} if (Date.now() - last < 3600000) return; }
   try { localStorage.setItem(CHECK_KEY, String(Date.now())); } catch (e) {}
   try {
     const r = await fetch(location.pathname + "?check=" + Date.now(), { cache: "no-store" });
@@ -1718,7 +1759,7 @@ async function checkForUpdate(manual){
     } else if (manual) toast("You're on the latest version");
   } catch (e) { if (manual) toast("Couldn't check — are you online?"); }
 }
-setTimeout(() => checkForUpdate(false), 1500);
+setTimeout(() => checkForUpdate(false, true), 1500);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkForUpdate(false); });
 
 /* ---------- render all ---------- */
@@ -1810,7 +1851,7 @@ document.addEventListener("click", e => {
   const el = e.target.closest("[data-act]"); if (!el) return;
   const a = el.dataset.act, id = el.dataset.id;
   switch (a) {
-    case "tab": tab = el.dataset.v; if (el.dataset.new) { $("jDate").value = curDay; setTimeout(() => $("jText").focus(), 50); } $("scroller").scrollTop = 0; render(); break;
+    case "tab": tab = el.dataset.v; if (el.dataset.new) { $("jDate").value = curDay; } $("scroller").scrollTop = 0; render(); break;
     case "closeSheet": closeSheet(); break;
     case "day": curDay = addDays(curDay, +el.dataset.n); render(); break;
     case "park": curPark = el.dataset.k; try { localStorage.setItem(KEY + ".park", curPark); } catch (err) {} render(); break;
@@ -1837,7 +1878,7 @@ document.addEventListener("click", e => {
     case "stayAdd": stayForm(); break;
     case "stayEdit": stayForm(S.stays.find(s => s.id === id)); break;
     case "jAdd": {
-      const text = $("jText").value.trim(); if (!text) { $("jText").focus(); break; }
+      const text = $("jText").value.trim(); if (!text) { focusNow($("jText")); break; }
       S.journal.push({ id: uid(), d: $("jDate").value || today(), park: $("jPark").value, text, c: Date.now() });
       $("jText").value = ""; save(); toast("✨ Moment saved"); break;
     }
