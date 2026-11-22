@@ -38,6 +38,9 @@ main{max-width:640px;margin:0 auto;padding:4px 14px}
 .seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:3px}
 .seg button{flex:1;text-align:center;padding:8px 4px;border-radius:9px;font:inherit;font-size:13px;color:var(--muted);background:none;border:0;cursor:pointer}
 .seg button.on{background:var(--accent);color:#1a0010;font-weight:500}
+details.parkfold>summary{display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer;font-size:16px}
+details.parkfold>summary::-webkit-details-marker{display:none}
+details.parkfold .chev{transition:transform .2s}details.parkfold[open] .chev{transform:rotate(90deg)}
 .waitrow{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
 .pct{font-size:12px;padding:2px 7px;border-radius:99px;background:var(--panel2);white-space:nowrap}
 
@@ -48,7 +51,9 @@ h3{font-size:16px;margin:0 0 8px}
 .card+.card{margin-top:10px}
 input,select,textarea{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-width:0}
 textarea{min-height:90px;resize:vertical}
-input[type=date],input[type=time]{color-scheme:dark}
+input[type=date],input[type=time]{color-scheme:dark;-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;display:block;min-height:44px;text-align:left}
+input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left;min-width:0}
+.row>*{min-width:0}
 label{font-size:13px;color:var(--muted);display:block;margin:12px 0 6px}
 .row{display:flex;gap:10px;align-items:center}
 .row>*{flex:1}
@@ -77,7 +82,8 @@ label{font-size:13px;color:var(--muted);display:block;margin:12px 0 6px}
 .datebar{display:flex;align-items:center;gap:8px}
 .datebar .btn{flex:none;padding:10px 14px}
 .datebar .lbl{flex:1;text-align:center;font-weight:700;font-size:17px;position:relative}
-.datebar input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.datebar .lbl{overflow:hidden;min-width:0}
+.datebar input{position:absolute;inset:0;width:100%;height:100%;min-width:0;max-width:100%;opacity:0;cursor:pointer}
 .rides{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .ridebtn{position:relative;text-align:left;padding:13px 12px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit;font-size:14px;font-weight:500;line-height:1.25;cursor:pointer;min-height:64px;transition:transform .08s}
 .ridebtn:active{transform:scale(.97);background:var(--panel2)}
@@ -171,6 +177,7 @@ nav button.on{color:var(--accent)}
 
 <main>
   <section id="v-today" class="on">
+    <div id="backupNag" style="display:none"></div>
     <div class="datebar" style="margin-top:10px">
       <button class="btn" data-act="day" data-n="-1">‹</button>
       <div class="lbl"><span id="dayLbl"></span><input type="date" id="dayPick" aria-label="Pick date"></div>
@@ -198,6 +205,7 @@ nav button.on{color:var(--accent)}
   <section id="v-stats">
     <h2>Time period <button class="btn sm" data-act="shareStats">📤 Share stats</button></h2>
     <div class="chips" id="periodChips"></div>
+    <div id="tripPickWrap" style="display:none;margin-top:8px"><select id="tripPick" aria-label="Choose a trip"></select></div>
     <div class="row" id="customRange" style="display:none;margin-top:8px">
       <div><label>From</label><input type="date" id="from"></div>
       <div><label>To</label><input type="date" id="to"></div>
@@ -208,7 +216,7 @@ nav button.on{color:var(--accent)}
   </section>
 
   <section id="v-pass"><div id="passBody"></div></section>
-  <section id="v-hotels"><div id="hotelBody"></div></section>
+  <section id="v-hotels"><div id="tripBody"></div><div id="hotelBody"></div></section>
 
   <section id="v-journal">
     <h2>New magical moment</h2>
@@ -231,7 +239,7 @@ nav button.on{color:var(--accent)}
   <button data-act="tab" data-v="today" class="on"><span class="ic">🎢</span>Today</button>
   <button data-act="tab" data-v="stats"><span class="ic">📊</span>Stats</button>
   <button data-act="tab" data-v="pass" id="navCost"><span class="ic">🎟️</span><span id="navCostL">Pass</span></button>
-  <button data-act="tab" data-v="hotels" id="navHotels"><span class="ic">🏨</span>Hotels</button>
+  <button data-act="tab" data-v="hotels" id="navHotels"><span class="ic">🧳</span>Trips</button>
   <button data-act="tab" data-v="journal" id="navJournal"><span class="ic">✨</span>Journal</button>
   <button data-act="tab" data-v="set"><span class="ic">⚙️</span>Settings</button>
 </nav>
@@ -244,7 +252,7 @@ nav button.on{color:var(--accent)}
 (() => {
 "use strict";
 const KEY = "parkStats.v2", OLD_KEY = "cosmicSongTracker.v1";
-const APP_VERSION = "2026-11-20.9";
+const APP_VERSION = "2026-11-22.1";
 const COLORS = ["#ff4fa3","#3de3ff","#ffd23f","#5dff9d","#b78cff","#ff8a3d","#4f8bff","#ff5f5f","#c6ff3d","#3dffd0","#ff9be0","#9aa7ff"];
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const $ = id => document.getElementById(id);
@@ -265,6 +273,7 @@ function song(id, name, artist, i){ return { id, name, artist, retired: false, c
 const CATALOG = 3;
 const NO_LL = new Set(["carrousel", "astro", "granfiesta", "wdwrr", "wildlifetrain"]);
 const hasLL = r => !r.show && r.ll !== false;
+const tracksBiv = r => r.kind === "score" && (r.biv === true || (r.biv === undefined && r.id === "tsm"));
 function defaultRides(){
   const R = (id, name, park, kind, songs) => ({ id, name, park, kind: kind || "plain", retired: false, songs: songs || [] });
   const SH = (id, name, park) => ({ id, name, park, kind: "plain", show: true, retired: false, songs: [] });
@@ -325,7 +334,7 @@ function defaults(){
     { id: "ak", name: "Animal Kingdom", color: "#5dff9d" },
   ];
   const rides = withLL(defaultRides());
-  return { v: 2, catalog: CATALOG, parks, rides, log: [], days: {}, passes: [], tickets: [], stays: [], journal: [], costMode: "pass" };
+  return { v: 2, created: Date.now(), catalog: CATALOG, trips: [], parks, rides, log: [], days: {}, passes: [], tickets: [], stays: [], journal: [], costMode: "pass" };
 }
 
 /* ---------- load / save ---------- */
@@ -341,11 +350,18 @@ function normalize(o){
     withLL(defaultRides()).forEach(r => { if (!have.has(r.id) && parkIds.has(r.park)) o.rides.push(r); });
     o.catalog = CATALOG; o._catalogAdded = true;
   }
-  ["passes","tickets","stays","journal"].forEach(k => { if (!Array.isArray(o[k])) o[k] = []; });
+  ["passes","tickets","stays","journal","trips"].forEach(k => { if (!Array.isArray(o[k])) o[k] = []; });
+  if (!o.created) o.created = o.log.length ? Math.min(...o.log.map(e => e.t || Date.now())) : Date.now();
   o.rides.forEach(r => { if (!Array.isArray(r.songs)) r.songs = []; });
   return o;
 }
 let S = null;
+const PRE_KEY = KEY + ".preupdate", VER_KEY = KEY + ".version";
+try {
+  const raw = localStorage.getItem(KEY), lastV = localStorage.getItem(VER_KEY);
+  if (raw && lastV !== APP_VERSION) localStorage.setItem(PRE_KEY, JSON.stringify({ at: Date.now(), from: lastV || "an earlier version", to: APP_VERSION, raw }));
+  localStorage.setItem(VER_KEY, APP_VERSION);
+} catch (e) {}
 try { const o = JSON.parse(localStorage.getItem(KEY)); if (valid(o)) S = normalize(o); } catch (e) {}
 const firstRun = !S;
 if (!S) S = defaults();
@@ -360,7 +376,7 @@ const FEATURES = [
   ["steps","👟 Steps","Daily step count and step stats"],
   ["songs","🎵 Song picking","Ask which song played on song rides"],
   ["scores","🎯 Score entry","Ask for your score on score rides"],
-  ["hotels","🏨 Hotels","Hotel stays tab"],
+  ["hotels","🧳 Trips & hotels","Trips tab with hotel stays, nights and points"],
   ["journal","✨ Journal","Magical moments tab"],
 ];
 const F = k => !(S.features && S.features[k] === false);
@@ -439,6 +455,7 @@ function openForm(title, fields, onSave, opts){
   opts = opts || {};
   const html = fields.map(f => {
     const v = f.value == null ? "" : f.value, ph = esc(f.placeholder || "");
+    if (f.type === "check") return `<label class="toggle" style="margin:14px 0 0;color:var(--text)"><input type="checkbox" name="${f.k}" ${v ? "checked" : ""}> ${esc(f.label)}</label>`;
     let input;
     if (f.type === "select") input = `<select name="${f.k}">${f.options.map(([ov, ol]) => `<option value="${esc(ov)}" ${String(ov) === String(v) ? "selected" : ""}>${esc(ol)}</option>`).join("")}</select>`;
     else if (f.type === "textarea") input = `<textarea name="${f.k}" placeholder="${ph}">${esc(v)}</textarea>`;
@@ -449,7 +466,7 @@ function openForm(title, fields, onSave, opts){
   const body = openSheet(title, html);
   const first = body.querySelector("input,textarea,select"); if (first && opts.focus !== false) setTimeout(() => first.focus(), 50);
   body.querySelector("#fSave").onclick = () => {
-    const vals = {}; fields.forEach(f => { vals[f.k] = body.querySelector(`[name="${f.k}"]`).value.trim(); });
+    const vals = {}; fields.forEach(f => { const el = body.querySelector(`[name="${f.k}"]`); vals[f.k] = f.type === "check" ? (el.checked ? "1" : "") : el.value.trim(); });
     const missing = fields.find(f => f.req && !vals[f.k]);
     if (missing) { body.querySelector(`[name="${missing.k}"]`).focus(); return; }
     if (onSave(vals) !== false) closeSheet();
@@ -489,8 +506,9 @@ function tapRide(id, extra){
     body.querySelectorAll(".opt").forEach(b => b.onclick = () => { closeSheet(); addLog(id, Object.assign({}, extra, b.dataset.sid ? { song: b.dataset.sid } : {})); });
   } else if (kind === "score") {
     const best = Math.max(0, ...S.log.filter(e => e.r === id && e.score != null).map(e => e.score));
-    openForm(r.name + " score", [{ k: "score", label: "Your score" + (best ? " (best so far: " + num(best) + ")" : ""), type: "number", placeholder: "Leave blank if you didn't see it" }],
-      v => { const n = v.score === "" ? null : Math.round(+v.score); if (n != null && !isFinite(n)) return false; addLog(id, Object.assign({}, extra, n != null ? { score: n } : {})); if (n && n > best && best) setTimeout(() => toast("🏆 New personal best!"), 600); },
+    openForm(r.name + " score", [{ k: "score", label: "Your score" + (best ? " (best so far: " + num(best) + ")" : ""), type: "number", placeholder: "Leave blank if you didn't see it" }]
+      .concat(tracksBiv(r) ? [{ k: "biv", label: "🏆 Best in vehicle", type: "check" }] : []),
+      v => { const n = v.score === "" ? null : Math.round(+v.score); if (n != null && !isFinite(n)) return false; addLog(id, Object.assign({}, extra, n != null ? { score: n } : {}, v.biv ? { biv: true } : {})); if (n && n > best && best) setTimeout(() => toast("🏆 New personal best!"), 600); },
       { saveLabel: "Log ride" });
   } else addLog(id, extra);
 }
@@ -574,7 +592,8 @@ function logEdit(id){
     <div class="row" style="margin-top:12px"><div><label style="margin-top:0">Date</label><input type="date" id="leD" value="${e.d}"></div><div><label style="margin-top:0">Time</label><input type="time" id="leT" value="${hm}"></div></div>
     ${kind === "song" ? `<div class="secl">🎵 Song</div><div class="songgrid">${songs.map(sg => `<button class="sg" data-song="${esc(sg.id)}"><span class="dot" style="background:${sg.color}"></span>${esc(sg.name)}</button>`).join("")}</div>
       <button class="sg" data-song="" style="width:100%;margin-top:8px;justify-content:center;color:var(--muted)">Didn't catch it</button>` : ""}
-    ${kind === "score" ? `<div class="secl">🎯 Score</div><input id="leScore" type="number" inputmode="numeric" placeholder="Score" value="${e.score != null ? e.score : ""}">${best ? `<div class="t" style="margin-top:6px">🏆 Best so far: ${num(best)}</div>` : ""}` : ""}
+    ${kind === "score" ? `<div class="secl">🎯 Score</div><input id="leScore" type="number" inputmode="numeric" placeholder="Score" value="${e.score != null ? e.score : ""}">${best ? `<div class="t" style="margin-top:6px">Best so far: ${num(best)}</div>` : ""}
+      ${tracksBiv(r) ? `<label class="toggle" style="margin-top:12px;color:var(--text)"><input type="checkbox" id="leBiv" ${e.biv ? "checked" : ""}> 🏆 Best in vehicle</label>` : ""}` : ""}
     ${showWait ? `<div class="secl">⏳ Wait</div><div class="seg" id="leSeg"><button data-m="none">Didn't track</button><button data-m="standby">Standby</button><button data-m="ll">Lightning Lane</button></div>
       <div id="leWait" style="margin-top:10px"></div>` : ""}
     <div class="btnrow"><button class="btn danger" id="leDel">${r.show ? "Delete" : "Delete ride"}</button><button class="btn pri" id="leSave">Save</button></div>`);
@@ -601,7 +620,8 @@ function logEdit(id){
     const m = toMin(tv); const t = pd(d).getTime() + (m != null ? m : 0) * 60000;
     const upd = { d, t };
     if (kind === "song") upd.song = song || undefined;
-    if (kind === "score") { const sv = body.querySelector("#leScore").value.trim(); upd.score = sv === "" ? undefined : Math.round(+sv); if (sv !== "" && !isFinite(upd.score)) return; }
+    if (kind === "score") { const sv = body.querySelector("#leScore").value.trim(); upd.score = sv === "" ? undefined : Math.round(+sv); if (sv !== "" && !isFinite(upd.score)) return;
+      const bv = body.querySelector("#leBiv"); if (bv) upd.biv = bv.checked ? true : undefined; }
     if (showWait) {
       if (mode === "standby") {
         const pv = body.querySelector("#leP").value.trim(), av = body.querySelector("#leA").value.trim();
@@ -693,7 +713,7 @@ function renderToday(){
     const r = ride(e.r), sg = e.song ? songOf(r, e.song) : null;
     const wt = e.w && F("waits") ? ` · ⏳ ${e.w.p ? "posted " + e.w.p + " → " : ""}${fmtMin(e.w.b)}` : (e.ll && F("waits") ? " · ⚡ LL" : "");
     return `<div class="li tap" data-act="logEdit" data-id="${esc(e.id)}"><span class="dot" style="background:${park(r.park).color}"></span><div class="grow"><div>${esc(r.name)}</div>
-      <div class="t">${tLabel(e.t)}${sg && F("songs") ? " · 🎵 " + esc(sg.name) : ""}${e.score != null && F("scores") ? " · 🎯 " + num(e.score) : ""}${wt}</div></div>
+      <div class="t">${tLabel(e.t)}${sg && F("songs") ? " · 🎵 " + esc(sg.name) : ""}${e.score != null && F("scores") ? " · 🎯 " + num(e.score) + (e.biv ? " 🏆" : "") : ""}${wt}</div></div>
       <span class="chev">›</span></div>`;
   }).join("") : `<div class="empty">Nothing logged ${curDay === today() ? "yet today" : "this day"}.</div>`;
   const auto = entries.length > 0;
@@ -709,6 +729,7 @@ function periodRange(){
   if (period === "year") return [d.getFullYear() + "-01-01", t];
   if (period === "pass") { const p = currentPass(); return p ? [p.start, p.end] : ["0000-01-01", "9999-12-31"]; }
   if (period === "custom") return [$("from").value || "0000-01-01", $("to").value || "9999-12-31"];
+  if (period === "trip") { const tr = curTrip(); return tr ? [tr.start, tr.end] : ["0000-01-01", "9999-12-31"]; }
   return ["0000-01-01", "9999-12-31"];
 }
 function prevRange(a, b){
@@ -759,8 +780,10 @@ function bars(items, total){
   return items.map(i => `<div class="bar${i.tap ? " tap" : ""}" ${i.tap ? `data-act="rideInfo" data-id="${esc(i.tap)}"` : ""}><div class="top"><span>${i.label}</span><span>${i.right != null ? i.right : num(i.n) + (total ? " · " + Math.round(i.n / total * 100) + "%" : "")}</span></div>
     <div class="track"><div class="fill" style="width:${i.n / max * 100}%;background:${i.color}"></div></div></div>`).join("");
 }
+const openParks = new Set();
+document.addEventListener("toggle", e => { const d = e.target; if (d.classList && d.classList.contains("parkfold")) { if (d.open) openParks.add(d.dataset.park); else openParks.delete(d.dataset.park); } }, true);
 let showAllRides = false, REPORT = null, stab = "overview", sstab = "features";
-const SET_TABS = [["features", "Features"], ["stats", "Stats"], ["rides", "Rides & shows"], ["backup", "Backup"]];
+const SET_TABS = [["features", "Features"], ["stats", "Stats"], ["rides", "Rides & shows"], ["backup", "Backup"], ["help", "Help"]];
 const STAT_TABS = [
   ["overview", "Overview", ["compare", "highlights"]],
   ["rides", "Rides", ["most", "checklist", "when", "overtime"]],
@@ -779,10 +802,13 @@ const statOn = k => !(S.statsOff && S.statsOff[k]);
 const statAvail = k => statOn(k) && (k !== "time" || F("visits")) && (k !== "scores" || F("scores")) && (k !== "songs" || F("songs")) && (k !== "waits" || F("waits"));
 function renderStats(){
   const cp = currentPass();
-  const P = [["7d","7 days"],["30d","30 days"],["month","This month"],["year","This year"]].concat(cp && S.costMode === "pass" ? [["pass","Current pass"]] : []).concat([["all","All time"],["custom","Custom"]]);
+  const P = [["7d","7 days"],["30d","30 days"],["month","This month"],["year","This year"]].concat(cp && S.costMode === "pass" ? [["pass","Current pass"]] : []).concat([["all","All time"],["custom","Custom"]]).concat(S.trips.length && F("hotels") ? [["trip","🧳 Trip"]] : []);
+  if (period === "trip" && !(S.trips.length && F("hotels"))) period = "all";
   if (period === "pass" && (!cp || S.costMode !== "pass")) period = "all";
   chips($("periodChips"), P, period, "period");
   $("customRange").style.display = period === "custom" ? "flex" : "none";
+  $("tripPickWrap").style.display = period === "trip" ? "" : "none";
+  if (period === "trip") { const tp = $("tripPick"), cur = curTrip(); tp.innerHTML = tripsSorted().map(tr => `<option value="${esc(tr.id)}">${esc(tr.name)} · ${dLabel(tr.start, { month: "short", day: "numeric", year: "numeric" })}</option>`).join(""); if (cur) tp.value = cur.id; }
   const [a, b] = periodRange();
   const L = S.log.filter(e => e.d >= a && e.d <= b && counted(e));
   const pdays = parkDaysIn(a, b);
@@ -795,7 +821,7 @@ function renderStats(){
   if (F("visits")) tiles.push([hrs ? (Math.round(hrs * 10) / 10).toLocaleString() : "–", "hours in parks"], [hDays ? fmtH(hrs / hDays) : "–", "avg park day"], [hrs ? (L.length / hrs).toFixed(1) : "–", "rides / hour"]);
   if (F("steps")) tiles.push([steps ? num(steps) : "–", "steps"], [stepDays.length ? num(steps / stepDays.length) : "–", "avg steps / day"], [bestStep ? num(S.days[bestStep].steps) : "–", bestStep ? "best: " + dLabel(bestStep, { month: "short", day: "numeric" }) : "best steps day"]);
   $("statTiles").innerHTML = tiles.map(([v, l]) => `<div class="stat"><b>${v}</b><span>${esc(l)}</span></div>`).join("");
-  REPORT = { label: (P.find(x => x[0] === period) || [])[1] || "", a, b, tiles, recs: [], top: [], parks: [], scores: [], songs: [], empty: !L.length && !pdays.size };
+  REPORT = { label: period === "trip" && curTrip() ? curTrip().name : (P.find(x => x[0] === period) || [])[1] || "", a, b, tiles, recs: [], top: [], parks: [], scores: [], songs: [], empty: !L.length && !pdays.size };
   const prev = prevRange(a, b);
 
   let h = ""; const SEC = {};
@@ -900,13 +926,15 @@ function renderStats(){
     const sc = L.filter(e => e.r === r.id && e.score != null).sort((x, y) => x.t - y.t);
     if (!sc.length) return;
     const vals = sc.map(e => e.score), best = Math.max(...vals), avg = vals.reduce((s, v) => s + v, 0) / vals.length;
-    REPORT.scores.push({ name: r.name, best, avg, count: vals.length });
+    const bivAll = tracksBiv(r) ? L.filter(e => e.r === r.id) : [], bivN = bivAll.filter(e => e.biv).length;
+    REPORT.scores.push({ name: r.name, best, avg, count: vals.length, biv: tracksBiv(r) ? [bivN, bivAll.length] : null });
     const bestE = sc.find(e => e.score === best);
     const recent = sc.slice(-10).reverse();
     h += `<h2>${esc(r.name)}</h2><div class="card"><div class="stats">
       <div class="stat sm"><b style="color:var(--gold)">${num(best)}</b><span>best · ${dLabel(bestE.d, { month: "short", day: "numeric" })}</span></div>
       <div class="stat sm"><b>${num(avg)}</b><span>average</span></div><div class="stat sm"><b>${num(vals[vals.length - 1])}</b><span>last of ${vals.length}</span></div></div>
-      <div style="margin-top:6px">${bars(recent.map(e => ({ label: dLabel(e.d, { month: "short", day: "numeric" }) + (e.score === best ? " 🏆" : ""), n: e.score, color: e.score === best ? "var(--gold)" : "var(--accent2)", right: num(e.score) })))}</div>
+      <div style="margin-top:6px">${bars(recent.map(e => ({ label: dLabel(e.d, { month: "short", day: "numeric" }) + (e.score === best ? " ⭐ best" : "") + (e.biv ? " 🏆" : ""), n: e.score, color: e.score === best ? "var(--gold)" : "var(--accent2)", right: num(e.score) })))}</div>
+      ${bivAll.length ? `<div class="rec" style="margin-top:10px"><b style="color:var(--gold)">🏆 ${bivN} of ${bivAll.length}</b><span>best in vehicle · ${Math.round(bivN / bivAll.length * 100)}% win rate</span></div>` : ""}
       <p class="note" style="margin:4px 0 0">Last ${recent.length} scores, newest first.${vals.length >= 6 ? (() => { const l5 = vals.slice(-5), e5 = vals.slice(0, -5); const la = l5.reduce((s, v) => s + v, 0) / 5, ea = e5.reduce((s, v) => s + v, 0) / e5.length; const pct = Math.round((la - ea) / ea * 100); return ` Your last 5 average <b class="${pct >= 0 ? "up" : "down"}">${pct >= 0 ? "+" : ""}${pct}%</b> vs. before.`; })() : ""}</p></div>`;
   });
 
@@ -1126,8 +1154,93 @@ function stayForm(s){
     if (v.out <= v.in) { toast("Check-out must be after check-in"); return false; }
     const o = { hotel: v.hotel, in: v.in, out: v.out, cost: v.cost ? +v.cost : "", points: v.points ? Math.round(+v.points) : "", rating: v.rating ? +v.rating : "", notes: v.notes };
     if (isNew) S.stays.push(Object.assign({ id: uid() }, o)); else Object.assign(s, o);
+    if (isNew && autoTripsFromStays()) setTimeout(() => toast("🧳 Trip created from this stay"), 700);
     save(); toast(isNew ? "Stay added" : "Stay updated");
   }, { focus: isNew, extraHtml: `<datalist id="hotelList">${names.map(n => `<option value="${esc(n)}">`).join("")}</datalist>`, onDelete: isNew ? null : () => { S.stays = S.stays.filter(x => x !== s); save(); }, deleteMsg: "Delete this stay?" });
+}
+/* ---------- help & welcome ---------- */
+function helpHtml(){
+  const step = (n, t) => `<div class="row" style="align-items:flex-start;margin-top:10px"><b style="flex:none;width:24px;height:24px;border-radius:50%;background:var(--panel2);display:flex;align-items:center;justify-content:center;font-size:13px">${n}</b><div class="grow" style="line-height:1.45">${t}</div></div>`;
+  const card = (title, body) => `<details class="card parkfold" style="margin-top:10px"><summary><b>${title}</b><span class="chev" style="margin-left:auto">›</span></summary><div style="margin-top:6px">${body}</div></details>`;
+  return `<h2>How to use Park Stats</h2>
+  ${card("📲 Add it to your home screen", `<div class="t" style="margin-top:4px">iPhone (Safari or Chrome)</div>${step(1, "Open this page's web address in Safari or Chrome.")}${step(2, "Tap <b>Share</b> (the square with an arrow).")}${step(3, "Choose <b>Add to Home Screen</b>, then <b>Add</b>.")}
+    <div class="t" style="margin-top:14px">Android (Chrome)</div>${step(1, "Open the web address in Chrome.")}${step(2, "Tap the <b>⋮</b> menu.")}${step(3, "Choose <b>Add to Home screen</b> or <b>Install app</b>.")}
+    <p class="note">Always open it from the icon — the icon keeps its own saved data.</p>`)}
+  ${card("💾 Backups & moving to a new phone", `${step(1, "Everything you log is saved only on this phone.")}${step(2, "Go to <b>Settings → Backup → Export</b> and save the file to Files, or email it to yourself. Do this about once a month — the app will remind you.")}${step(3, "On a new phone, add the app to the home screen, then <b>Import</b> that file and choose <b>Replace</b>.")}
+    <p class="note">Deleting the home-screen icon deletes its data, so export first.</p>`)}
+  ${card("🎢 Logging rides", `${step("•", "Pick the park under <b>Which park?</b>, then tap a ride or show.")}${step("•", "Tap anything in <b>Logged this day</b> to change its time, song, score or wait — or delete it.")}${step("•", "Use the arrows at the top to log a different day.")}`)}
+  ${card("⏳ Timing a standby wait", `${step(1, "<b>Press and hold</b> a ride button and enter the posted wait.")}${step(2, "On rides with Lightning Lane, tap <b>Merged</b> when you reach the merge point — that's where Disney's posted time ends.")}${step(3, "On rides without it, tap <b>Boarded</b> when you're in the boarding area.")}
+    <p class="note">Forgot to time it? Tap the ride in Logged this day and add the wait.</p>`)}
+  ${card("🔄 Updates", `${step("•", "The app checks for a new version each time you open it and offers an <b>Update</b> button.")}${step("•", "Before updating, it saves a safety copy of your data. If anything looks wrong afterward, use <b>Settings → Backup → Restore</b>.")}`)}
+  ${card("🎛️ Make it simpler", `${step("•", "<b>Settings → Features</b> turns off things you don't use, like steps, hotels or the pass.")}${step("•", "<b>Settings → Stats</b> hides stat sections you don't care about.")}<button class="btn wide" style="margin-top:12px" data-act="welcome">Show the welcome screen again</button>`)}
+  <h2>Check the app</h2><div class="card"><div class="row"><div class="grow"><div>Self-check</div><div class="t">Looks for problems in your data and tests each screen.</div></div><button class="btn sm" style="flex:none" data-act="selfCheck">Run</button></div></div>`;
+}
+function showWelcome(){
+  if (!S.welcomed) { S.welcomed = true; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  const feats = FEATURES.map(([k, name, desc]) => `<label class="feat"><div class="grow"><div>${name}</div><div class="t">${desc}</div></div><span class="sw"><input type="checkbox" data-wfeat="${k}" ${F(k) ? "checked" : ""}><span></span></span></label>`).join("");
+  const body = openSheet("Welcome to Park Stats ✨", `<p style="line-height:1.5;margin:6px 0 0">Track the rides and shows you do, the songs and scores you get, your standby waits, park days and more — all saved privately on this phone.</p>
+    <div class="secl">Pick what you want to track</div>
+    <div>${feats}</div>
+    <div class="secl">Cost tracking</div>
+    <select id="wCost"><option value="pass" ${S.costMode === "pass" ? "selected" : ""}>🎟️ Annual pass</option><option value="tickets" ${S.costMode === "tickets" ? "selected" : ""}>🎫 Tickets</option><option value="off" ${S.costMode === "off" ? "selected" : ""}>Off</option></select>
+    <p class="note">You can change any of this later in Settings. Remember to add the app to your home screen and back up now and then — Settings → Help explains how.</p>
+    <button class="btn pri wide" id="wGo" style="margin-top:6px">Let's go 🎢</button>`);
+  body.querySelector("#wGo").onclick = () => {
+    const f = Object.assign({}, S.features);
+    body.querySelectorAll("[data-wfeat]").forEach(c => { f[c.dataset.wfeat] = c.checked; });
+    S.features = f; S.costMode = body.querySelector("#wCost").value; S.welcomed = true; closeSheet(); save();
+  };
+}
+
+/* ---------- trips ---------- */
+let tripSel = null;
+const tripsSorted = () => S.trips.slice().sort((a, b) => b.start.localeCompare(a.start));
+const curTrip = () => S.trips.find(t => t.id === tripSel) || tripsSorted()[0] || null;
+const monYr = d => pd(d).toLocaleDateString([], { month: "short", year: "numeric" });
+function autoTripsFromStays(){
+  const st = S.stays.filter(x => x.in && x.out).slice().sort((a, b) => a.in.localeCompare(b.in));
+  const groups = [];
+  st.forEach(x => { const g = groups[groups.length - 1]; if (g && x.in <= addDays(g.end, 1)) { g.end = x.out > g.end ? x.out : g.end; g.hotels.add(x.hotel); } else groups.push({ start: x.in, end: x.out, hotels: new Set([x.hotel]) }); });
+  let added = 0;
+  groups.forEach(g => {
+    if (S.trips.some(t => t.start <= g.end && t.end >= g.start)) return;
+    const name = (g.hotels.size === 1 ? [...g.hotels][0] + " · " : "") + monYr(g.start) + (g.hotels.size === 1 ? "" : " trip");
+    S.trips.push({ id: uid(), name, start: g.start, end: g.end, auto: true }); added++;
+  });
+  return added;
+}
+function tripStats(t){
+  const L = S.log.filter(e => e.d >= t.start && e.d <= t.end && counted(e));
+  const days = parkDaysIn(t.start, t.end).size;
+  const nights = S.stays.reduce((n, x) => { let c = 0; for (let d = x.in; d < x.out; d = addDays(d, 1)) if (d >= t.start && d <= t.end) c++; return n + c; }, 0);
+  const steps = Object.keys(S.days).filter(d => d >= t.start && d <= t.end).reduce((n, d) => n + (+S.days[d].steps || 0), 0);
+  return { rides: L.length, days, nights, steps, moments: S.journal.filter(j => j.d >= t.start && j.d <= t.end).length };
+}
+function tripForm(t){
+  const isNew = !t; t = t || { name: "", start: curDay, end: addDays(curDay, 3) };
+  openForm(isNew ? "Add trip" : "Edit trip", [
+    { k: "name", label: "Trip name", value: t.name, req: true, placeholder: "e.g. Thanksgiving 2026" },
+    { k: "start", label: "First day", type: "date", value: t.start, req: true },
+    { k: "end", label: "Last day", type: "date", value: t.end, req: true },
+  ], v => {
+    if (v.end < v.start) { toast("Last day must be on or after the first day"); return false; }
+    const o = { name: v.name, start: v.start, end: v.end };
+    if (isNew) S.trips.push(Object.assign({ id: uid() }, o)); else { Object.assign(t, o); delete t.auto; }
+    save(); toast(isNew ? "Trip added" : "Trip updated");
+  }, { focus: isNew, onDelete: isNew ? null : () => { S.trips = S.trips.filter(x => x !== t); save(); }, deleteMsg: "Delete this trip? Your rides, stays and journal stay put — only the trip grouping is removed.", confirmLabel: "Delete trip", keepLabel: "Keep trip" });
+}
+function renderTrips(){
+  const tr = tripsSorted(), t0 = today();
+  let h = `<h2>Trips <button class="btn sm" data-act="tripAdd">+ Add</button></h2>`;
+  if (!tr.length) h += `<div class="card"><p class="note" style="margin:0">Trips group your park days so you can see stats for one vacation. They're created automatically when you add a hotel stay, or tap <b>+ Add</b> for a day-trip or off-site stay.</p></div>`;
+  else h += tr.map(t => { const ts = tripStats(t), live = t.start <= t0 && t.end >= t0, soon = t.start > t0;
+    return `<div class="card"><div class="row" style="align-items:flex-start"><div class="grow"><b>${esc(t.name)}</b>${live ? '<span class="tag" style="color:var(--good)">now</span>' : soon ? `<span class="tag">in ${daysBetween(t0, t.start)} days</span>` : ""}
+      <div class="t">${dLabel(t.start, { month: "short", day: "numeric", year: "numeric" })} – ${dLabel(t.end, { month: "short", day: "numeric" })} · ${daysBetween(t.start, t.end) + 1} days</div></div>
+      <button class="btn sm" style="flex:none" data-act="tripEdit" data-id="${esc(t.id)}">Edit</button></div>
+      <div class="t" style="margin-top:8px;color:var(--text)">${ts.days} park day${ts.days === 1 ? "" : "s"} · ${num(ts.rides)} ${RS()}${ts.nights ? " · " + ts.nights + " night" + (ts.nights === 1 ? "" : "s") : ""}${ts.steps && F("steps") ? " · " + num(ts.steps) + " steps" : ""}${ts.moments && F("journal") ? " · " + ts.moments + " ✨" : ""}</div>
+      <button class="btn wide" style="margin-top:10px" data-act="tripStats" data-id="${esc(t.id)}">📊 See trip stats</button></div>`; }).join("");
+  h += `<h2 style="margin-top:28px">Hotel stays</h2>`;
+  $("tripBody").innerHTML = h;
 }
 function renderHotels(){
   const st = S.stays.slice().sort((a, b) => b.in.localeCompare(a.in));
@@ -1136,7 +1249,7 @@ function renderHotels(){
   const paid = st.filter(s => s.cost !== "" && s.cost != null);
   const spent = paid.reduce((n, s) => n + (+s.cost || 0), 0), paidN = paid.reduce((n, s) => n + nights(s), 0);
   const t = today(), upcoming = st.filter(s => s.in > t).sort((a, b) => a.in.localeCompare(b.in))[0];
-  let h = `<div class="stats" style="margin-top:14px"><div class="stat"><b>${st.length}</b><span>stays</span></div><div class="stat"><b>${totalN}</b><span>nights</span></div>
+  let h = `<div class="stats" style="margin-top:14px"><div class="stat"><b>${st.length}</b><span>${st.length === 1 ? "stay" : "stays"}</span></div><div class="stat"><b>${totalN}</b><span>nights</span></div>
     <div class="stat"><b>${paidN ? money(spent / paidN) : "–"}</b><span>avg / night</span></div></div>`;
   const ptsStays = st.filter(s => +s.points > 0), pts = ptsStays.reduce((n, s) => n + (+s.points || 0), 0), ptsN = ptsStays.reduce((n, s) => n + nights(s), 0);
   if (pts) h += `<div class="stats" style="margin-top:9px"><div class="stat"><b>${num(pts)}</b><span>DVC points</span></div><div class="stat"><b>${ptsN ? num(pts / ptsN) : "–"}</b><span>points / night</span></div><div class="stat"><b>${ptsStays.length}</b><span>stay${ptsStays.length === 1 ? "" : "s"} on points</span></div></div>`;
@@ -1170,7 +1283,7 @@ function renderJournal(){
 }
 
 function renderSettings(){
-  const T = { features: "", stats: "", rides: "", backup: "" };
+  const T = { features: "", stats: "", rides: "", backup: "", help: helpHtml() };
   const counts = {}; S.log.forEach(e => counts[e.r] = (counts[e.r] || 0) + 1);
   let h = `<h2>Features</h2><div class="card"><p class="note" style="margin:0 0 4px">Turn off anything you don't want to bother with. Turning a feature off hides it everywhere and never deletes what you've logged.</p>
     ${FEATURES.map(([k, name, desc]) => `<label class="feat"><div class="grow"><div>${name}</div><div class="t">${desc}</div></div><span class="sw"><input type="checkbox" data-feat="${k}" ${F(k) ? "checked" : ""}><span></span></span></label>`).join("")}</div>`;
@@ -1189,15 +1302,22 @@ function renderSettings(){
   S.parks.concat(S.rides.some(r => !S.parks.some(p => p.id === r.park)) ? [{ id: "__none", name: "No park", color: "#888" }] : []).forEach(p => {
     const rs = S.rides.filter(r => p.id === "__none" ? !S.parks.some(x => x.id === r.park) : r.park === p.id);
     if (!rs.length) return;
-    h += `<div class="card"><h3 style="color:${p.color}">${esc(p.name)}</h3><div class="list">${rs.map(r => `<div class="li"><div class="grow"><div>${r.show ? "🎭 " : ""}${r.kind === "song" ? "🎵 " : r.kind === "score" ? "🎯 " : ""}${esc(r.name)}${r.retired ? '<span class="tag">retired</span>' : ""}</div><div class="t">${counts[r.id] || 0} rides${r.kind === "song" ? " · " + r.songs.filter(s => !s.retired).length + " songs" : ""}</div></div>
-      ${r.kind === "song" ? `<button class="btn sm" data-act="songs" data-id="${esc(r.id)}">Songs</button>` : ""}<button class="btn sm" data-act="rideEdit" data-id="${esc(r.id)}">Edit</button></div>`).join("")}</div></div>`;
+    h += `<details class="card parkfold" data-park="${esc(p.id)}" ${openParks.has(p.id) ? "open" : ""}><summary><span class="dot" style="background:${p.color}"></span><b style="color:${p.color}">${esc(p.name)}</b><span class="t" style="margin-left:auto">${rs.filter(r => !r.retired).length} active${rs.some(r => r.retired) ? " · " + rs.filter(r => r.retired).length + " retired" : ""}</span><span class="chev">›</span></summary><div class="list" style="margin-top:6px">${rs.map(r => `<div class="li"><div class="grow"><div>${r.show ? "🎭 " : ""}${r.kind === "song" ? "🎵 " : r.kind === "score" ? "🎯 " : ""}${esc(r.name)}${r.retired ? '<span class="tag">retired</span>' : ""}</div><div class="t">${counts[r.id] || 0} rides${r.kind === "song" ? " · " + r.songs.filter(s => !s.retired).length + " songs" : ""}</div></div>
+      ${r.kind === "song" ? `<button class="btn sm" data-act="songs" data-id="${esc(r.id)}">Songs</button>` : ""}<button class="btn sm" data-act="rideEdit" data-id="${esc(r.id)}">Edit</button></div>`).join("")}</div></details>`;
   });
   T.rides += h; h = "";
   h += `<h2>Backup &amp; new phone</h2><div class="card"><p class="note" style="margin-top:0">Everything is saved on this phone only. Export a backup now and then — tap Export, then "Save to Files" or email it to yourself. On a new phone, open the app and Import that file. Backups from your old song tracker work here too.</p>
     <div class="btnrow" style="margin-top:4px"><button class="btn" data-act="export">Export</button><button class="btn" data-act="import">Import</button><button class="btn" data-act="copy">Copy text</button></div>
     <details style="margin-top:12px"><summary class="note">Or paste backup text</summary><textarea id="pasteIn" placeholder="Paste backup text here" style="margin-top:8px;font:12px ui-monospace,monospace"></textarea><button class="btn sm" style="margin-top:8px" data-act="pasteImport">Import pasted text</button></details>
     <p class="note" style="margin-bottom:0">${S.log.length} rides · ${Object.keys(S.days).length} days · ${S.passes.length} passes · ${S.tickets.length} tickets · ${S.stays.length} stays · ${S.journal.length} moments</p></div>`;
-  h += `<h2>App</h2><div class="card"><div class="row"><div class="grow"><div>Version ${APP_VERSION}</div><div class="t">The app checks for updates each time you open it.</div></div><button class="btn sm" style="flex:none" data-act="checkUpdate">Check for updates</button></div></div>`;
+  let preInfo = null; try { preInfo = JSON.parse(localStorage.getItem(PRE_KEY)); } catch (e) {}
+  h += `<h2>Safety</h2><div class="card">
+    <div class="row"><div class="grow"><div>Last backup</div><div class="t">${S.lastBackup ? dLabel(ymd(new Date(S.lastBackup)), { month: "short", day: "numeric", year: "numeric" }) + " · " + backupAge() + " days ago" : "Never — tap Export above"}</div></div></div>
+    <div class="t" style="margin-top:8px">You'll get a reminder on Today if it's been more than a month.</div>
+    ${preInfo && preInfo.raw ? `<div class="row" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px"><div class="grow"><div>Before the last update</div><div class="t">Automatic copy from ${dLabel(ymd(new Date(preInfo.at)), { month: "short", day: "numeric" })}, before updating to ${esc(preInfo.to)}</div></div><button class="btn sm" style="flex:none" data-act="restorePre">Restore</button></div>` : ""}
+  </div>`;
+  h += `<h2>App</h2><div class="card"><div class="row"><div class="grow"><div>Version ${APP_VERSION}</div><div class="t">The app checks for updates each time you open it.</div></div><button class="btn sm" style="flex:none" data-act="checkUpdate">Check for updates</button></div>
+    <div class="t" style="margin-top:10px;font-family:ui-monospace,monospace;font-size:11px">Screen: ${SCREEN_INFO.used || "?"}px used · reported ${SCREEN_INFO.innerHeight || "?"} · screen ${SCREEN_INFO.screen || "?"} · safe ${SCREEN_INFO.safeTop || 0}/${SCREEN_INFO.safeBottom || 0}${SCREEN_INFO.why && SCREEN_INFO.why !== "normal" ? " · " + SCREEN_INFO.why : ""}</div></div>`;
   h += `<h2>Danger zone</h2><div class="card"><button class="btn danger" data-act="wipe">Erase all data</button></div>`;
   T.backup += h;
   const sub = document.createElement("div"); chips(sub, SET_TABS, sstab, "sstab");
@@ -1211,9 +1331,10 @@ function rideForm(r){
     { k: "park", label: "Park", type: "select", value: r.park, options: parkOptions() },
     { k: "type", label: "Type", type: "select", value: r.show ? "show" : "ride", options: [["ride", "🎢 Ride"], ["show", "🎭 Show / walk-through"]] },
     { k: "ll", label: "Has Lightning Lane? (standby timer stops at the merge if yes, at boarding if no)", type: "select", value: r.ll === false ? "no" : "yes", options: [["yes", "Yes — stop timer at the merge"], ["no", "No — stop timer at boarding"]] },
+    { k: "biv", label: "Score rides: track \"best in vehicle\"?", type: "select", value: tracksBiv(Object.assign({ kind: "score" }, r)) ? "yes" : "no", options: [["no", "No"], ["yes", "Yes — show a 🏆 Best in vehicle checkbox"]] },
     { k: "kind", label: "When logging", type: "select", value: r.kind, options: [["plain", "Just count it"], ["song", "🎵 Pick which song played"], ["score", "🎯 Enter a score"]] },
   ].concat(isNew ? [] : [{ k: "retired", label: "Status", type: "select", value: r.retired ? "1" : "", options: [["", "Active"], ["1", "Retired (hidden from log buttons)"]] }]), v => {
-    const o = { name: v.name, park: v.park, kind: v.kind, show: v.type === "show", ll: v.ll !== "no" };
+    const o = { name: v.name, park: v.park, kind: v.kind, show: v.type === "show", ll: v.ll !== "no", biv: v.biv === "yes" };
     if (!isNew) o.retired = v.retired === "1";
     if (isNew) { const nr = Object.assign({ id: uid(), retired: false, songs: [] }, o); S.rides.push(nr); save(); if (nr.kind === "song") setTimeout(() => songsSheet(nr.id), 50); }
     else { Object.assign(r, o); save(); }
@@ -1257,17 +1378,38 @@ function parkForm(p){
 
 /* ---------- backup ---------- */
 function backupText(){ return JSON.stringify(Object.assign({ app: "park-stats", exportedAt: new Date().toISOString() }, S)); }
+function markBackup(){ S.lastBackup = Date.now(); delete S.backupSnooze; save(); }
+const hasData = () => S.log.length || S.journal.length || S.stays.length || Object.keys(S.days).length;
+const backupAge = () => Math.floor((Date.now() - (S.lastBackup || S.created || Date.now())) / 86400000);
+function renderBackupNag(){
+  const el = $("backupNag"); if (!el) return;
+  const due = hasData() && backupAge() >= 30 && !(S.backupSnooze && S.backupSnooze > Date.now());
+  el.style.display = due ? "" : "none";
+  if (due) el.innerHTML = `<div class="lb" style="background:linear-gradient(135deg,#10283a,#2b1640);border-color:var(--accent2);margin-top:10px">
+    <div class="grow"><div class="lbt">💾 ${S.lastBackup ? "Last backup: " + backupAge() + " days ago" : "You haven't backed up yet"}</div><div class="t">Your data lives only on this phone. A backup takes a few seconds.</div></div>
+    <button class="btn sm pri" data-act="export">Back up</button><button class="btn sm" data-act="nagLater">Later</button></div>`;
+}
+function restorePreUpdate(){
+  let pre; try { pre = JSON.parse(localStorage.getItem(PRE_KEY)); } catch (e) {}
+  if (!pre || !pre.raw) return;
+  confirmBox(`Restore your data exactly as it was before updating to version ${pre.to}? Anything logged since ${dLabel(ymd(new Date(pre.at)))} will be replaced. Tip: export a backup first.`, "Restore", () => {
+    let o; try { o = JSON.parse(pre.raw); } catch (e) {}
+    if (!valid(o)) { toast("That safety copy can't be read"); return; }
+    S = normalize(o); save(); toast("Data restored from before the update");
+  }, "Keep current data", "Restore older data?");
+}
 async function doExport(){
   const name = "park-stats-backup-" + today() + ".json";
   const blob = new Blob([backupText()], { type: "application/json" });
   try { const f = new File([blob], name, { type: "application/json" });
-    if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: "Park Stats backup" }); return; }
+    if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: "Park Stats backup" }); markBackup(); return; }
   } catch (e) { if (e && e.name === "AbortError") return; }
+  markBackup();
   try { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast("Backup saved"); }
   catch (e) { doCopy(); }
 }
 async function doCopy(){
-  try { await navigator.clipboard.writeText(backupText()); toast("Backup text copied — paste it into a note or email"); }
+  try { await navigator.clipboard.writeText(backupText()); markBackup(); toast("Backup text copied — paste it into a note or email"); }
   catch (e) { const t = $("pasteIn"); if (t) { t.value = backupText(); t.closest("details").open = true; t.select(); toast("Select the text and copy it"); } }
 }
 /* Old song tracker → Cosmic Rewind rides */
@@ -1300,7 +1442,7 @@ function importText(txt){
     body.querySelector("#imReplace").onclick = () => { delete o.app; delete o.exportedAt; S = o; closeSheet(); save(); toast("Backup restored"); };
     body.querySelector("#imMerge").onclick = () => {
       const mergeArr = (k) => { const have = new Set(S[k].map(x => x.id)); o[k].forEach(x => { if (x && x.id && !have.has(x.id)) S[k].push(x); }); };
-      mergeArr("parks"); mergeArr("rides"); mergeArr("log"); mergeArr("passes"); mergeArr("tickets"); mergeArr("stays"); mergeArr("journal");
+      mergeArr("parks"); mergeArr("rides"); mergeArr("log"); mergeArr("passes"); mergeArr("tickets"); mergeArr("trips"); mergeArr("stays"); mergeArr("journal");
       o.rides.forEach(r => { const mine = S.rides.find(x => x.id === r.id); if (mine && mine !== r) { const hs = new Set(mine.songs.map(s => s.id)); r.songs.forEach(s => { if (!hs.has(s.id)) mine.songs.push(s); }); } });
       Object.keys(o.days).forEach(d => { if (!S.days[d]) S.days[d] = o.days[d]; });
       closeSheet(); save(); toast("Merged");
@@ -1395,8 +1537,8 @@ async function drawReport(sel){
     R.scores.forEach(sc => {
       rr(P, y, W - 2 * P, 120, 22, "#17142b", "#2e2950");
       x.font = f(700, 30); x.fillStyle = "#f3efff"; x.fillText(clip(sc.name, W - 2 * P - 48), P + 24, y + 48);
-      x.font = f(400, 26); x.fillStyle = "#ffd23f"; const bt = "🏆 Best " + num(sc.best); x.fillText(bt, P + 24, y + 92);
-      const bw = x.measureText(bt).width; x.fillStyle = "#a59fc4"; x.fillText("  ·  Avg " + num(sc.avg) + "  ·  " + sc.count + " scores", P + 24 + bw, y + 92);
+      x.font = f(400, 26); x.fillStyle = "#ffd23f"; const bt = "Best " + num(sc.best); x.fillText(bt, P + 24, y + 92);
+      const bw = x.measureText(bt).width; x.fillStyle = "#a59fc4"; x.fillText(clip("  ·  Avg " + num(sc.avg) + "  ·  " + sc.count + " scores" + (sc.biv && sc.biv[1] ? "  ·  🏆 " + sc.biv[0] + "/" + sc.biv[1] + " best in vehicle" : ""), W - 2 * P - 48 - bw), P + 24 + bw, y + 92);
       y += 140;
     });
   }
@@ -1484,15 +1626,23 @@ async function shareStats(){
    iPhone home-screen apps sometimes report a viewport shorter than the screen
    (by roughly the top + bottom safe areas). Measure ourselves and, when running
    full-screen, use the real screen height. Re-check whenever things change. */
+let SCREEN_INFO = {};
+function safeAreas(){
+  let p = document.getElementById("saProbe");
+  if (!p) { p = document.createElement("div"); p.id = "saProbe"; p.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)"; document.documentElement.appendChild(p); }
+  const cs = getComputedStyle(p); return { top: parseFloat(cs.paddingTop) || 0, bottom: parseFloat(cs.paddingBottom) || 0 };
+}
 function fitScreen(){
-  let h = window.innerHeight;
+  const ih = window.innerHeight, ch = document.documentElement.clientHeight, vv = window.visualViewport ? Math.round(visualViewport.height) : 0;
   const standalone = navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
-  if (standalone && /iPhone|iPod/.test(navigator.userAgent)) {
-    const portrait = window.innerHeight >= window.innerWidth;
-    const fullH = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
-    const fullW = portrait ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
-    if (Math.abs(window.innerWidth - fullW) <= 2 && h < fullH) h = fullH;
-  }
+  const iphone = /iPhone|iPod/.test(navigator.userAgent), portrait = ih >= window.innerWidth;
+  const fullH = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+  const sa = safeAreas();
+  let h = ih, why = "normal";
+  // Known iPhone home-screen glitch: the viewport comes up short by exactly the top + bottom safe areas.
+  // Only then do we stretch to the full screen; any other shortfall is trusted (e.g. keyboard just closed).
+  if (standalone && iphone && ih < fullH && Math.abs(ih + sa.top + sa.bottom - fullH) <= 3) { h = fullH; why = "corrected short screen"; }
+  SCREEN_INFO = { innerHeight: ih, clientHeight: ch, visualViewport: vv, screen: fullH, safeTop: sa.top, safeBottom: sa.bottom, standalone, used: h, why };
   document.body.style.setProperty("--app-h", h + "px");
 }
 const refit = () => { fitScreen(); setTimeout(fitScreen, 120); setTimeout(fitScreen, 500); };
@@ -1535,13 +1685,76 @@ function render(){
   $("navJournal").style.display = F("journal") ? "" : "none";
   if ((tab === "hotels" && !F("hotels")) || (tab === "journal" && !F("journal"))) tab = "today";
   document.querySelectorAll("main section").forEach(s => s.classList.toggle("on", s.id === "v-" + tab));
-  renderLine();
-  if (tab === "today") renderToday();
-  else if (tab === "stats") renderStats();
-  else if (tab === "pass") (S.costMode === "tickets" ? renderTickets : renderPass)();
-  else if (tab === "hotels") renderHotels();
-  else if (tab === "journal") renderJournal();
-  else if (tab === "set") renderSettings();
+  guard("banner", () => { renderLine(); renderBackupNag(); });
+  guard(tab, TAB_RENDER[tab]);
+}
+const TAB_RENDER = {
+  today: () => renderToday(),
+  stats: () => renderStats(),
+  pass: () => (S.costMode === "tickets" ? renderTickets : renderPass)(),
+  hotels: () => { renderTrips(); renderHotels(); },
+  journal: () => renderJournal(),
+  set: () => renderSettings(),
+};
+const APP_ERRORS = [];
+function noteError(where, err){
+  APP_ERRORS.push({ where, msg: String(err && err.message || err), at: Date.now() });
+  if (APP_ERRORS.length > 20) APP_ERRORS.shift();
+}
+window.addEventListener("error", e => noteError("page", e.error || e.message));
+window.addEventListener("unhandledrejection", e => noteError("page", e.reason));
+function guard(where, fn){
+  if (!fn) return;
+  try { fn(); }
+  catch (err) {
+    noteError(where, err);
+    const sec = document.getElementById("v-" + where);
+    if (sec) {
+      let box = sec.querySelector(".crash"); if (!box) { box = document.createElement("div"); box.className = "card crash"; sec.prepend(box); }
+      box.innerHTML = `<b>😬 Something went wrong showing this screen.</b><p class="note">Your data is safe. Try another tab and come back, or run the self-check.</p><button class="btn sm" data-act="selfCheck">Run self-check</button>`;
+    }
+  }
+}
+/* ---------- self-check ---------- */
+function selfCheck(){
+  const issues = [], fixes = [];
+  const rideIds = new Set(S.rides.map(r => r.id)), parkIds = new Set(S.parks.map(p => p.id));
+  const isDate = d => /^\d{4}-\d{2}-\d{2}$/.test(d || "") && !isNaN(pd(d));
+  const orphans = S.log.filter(e => !rideIds.has(e.r));
+  if (orphans.length) { issues.push(`${orphans.length} logged ${orphans.length === 1 ? "entry points" : "entries point"} to a ride that no longer exists.`); fixes.push(["fixOrphans", `Re-add a placeholder ride for ${orphans.length === 1 ? "it" : "them"}`]); }
+  const badDates = S.log.filter(e => !isDate(e.d) || !isFinite(e.t));
+  if (badDates.length) issues.push(`${badDates.length} logged ${badDates.length === 1 ? "entry has" : "entries have"} an unreadable date.`);
+  const badSongs = S.log.filter(e => e.song && rideIds.has(e.r) && !songOf(ride(e.r), e.song));
+  if (badSongs.length) issues.push(`${badSongs.length} ${badSongs.length === 1 ? "ride has a song" : "rides have songs"} missing from the song list.`);
+  const noPark = S.rides.filter(r => !parkIds.has(r.park));
+  if (noPark.length) issues.push(`${noPark.length} ${noPark.length === 1 ? "ride isn't" : "rides aren't"} assigned to a park (see Settings → Rides & shows → No park).`);
+  if (S.trips.some(t => !isDate(t.start) || !isDate(t.end) || t.end < t.start)) issues.push("A trip has dates that don't make sense — check the Trips tab.");
+  if (S.stays.some(x => !isDate(x.in) || !isDate(x.out) || x.out <= x.in)) issues.push("A hotel stay has check-out on or before check-in.");
+  // try drawing every screen
+  const saved = { tab, stab, sstab, period }, screens = [];
+  const tryIt = (name, fn) => { try { fn(); screens.push([name, true]); } catch (err) { screens.push([name, false]); noteError(name, err); } };
+  tryIt("Today", renderToday);
+  STAT_TABS.forEach(([k, label]) => tryIt("Stats · " + label, () => { stab = k; renderStats(); }));
+  if (S.costMode !== "off") tryIt(S.costMode === "tickets" ? "Tickets" : "Pass", TAB_RENDER.pass);
+  if (F("hotels")) tryIt("Trips", TAB_RENDER.hotels);
+  if (F("journal")) tryIt("Journal", renderJournal);
+  SET_TABS.forEach(([k, label]) => tryIt("Settings · " + label, () => { sstab = k; renderSettings(); }));
+  Object.assign({}, saved); tab = saved.tab; stab = saved.stab; sstab = saved.sstab; period = saved.period;
+  render();
+  const bad = screens.filter(x => !x[1]);
+  const si = SCREEN_INFO;
+  const body = openSheet("Self-check", `
+    <div class="card" style="background:var(--panel2)"><b>${issues.length || bad.length ? "⚠️ Found " + (issues.length + bad.length) + " thing" + (issues.length + bad.length === 1 ? "" : "s") + " to look at" : "✅ Everything looks good"}</b>
+      <div class="t" style="margin-top:4px">${S.log.length} logged · ${S.rides.length} rides & shows · ${S.trips.length} trip${S.trips.length === 1 ? "" : "s"} · version ${APP_VERSION}</div></div>
+    ${issues.length ? `<div class="secl">Data</div>${issues.map(t => `<div class="t" style="color:var(--text);margin:6px 0">• ${esc(t)}</div>`).join("")}${fixes.map(([a, l]) => `<button class="btn sm" style="margin-top:6px" data-act="${a}">${esc(l)}</button>`).join("")}` : `<div class="secl">Data</div><div class="t">✅ All entries point to real rides, songs and dates.</div>`}
+    <div class="secl">Screens</div><div class="t" style="line-height:1.7">${screens.map(([n, ok]) => (ok ? "✅ " : "❌ ") + esc(n)).join("<br>")}</div>
+    ${APP_ERRORS.length ? `<div class="secl">Recent errors</div><div class="t" style="font-family:ui-monospace,monospace;font-size:11px;line-height:1.5">${APP_ERRORS.slice(-5).map(x => esc(x.where + ": " + x.msg)).join("<br>")}</div><p class="note">If something keeps breaking, send a screenshot of this to whoever helps you with the app.</p>` : ""}
+    <div class="secl">Screen size</div><div class="t" style="font-family:ui-monospace,monospace;font-size:11px">${esc(JSON.stringify(si))}</div>`);
+}
+function fixOrphans(){
+  const rideIds = new Set(S.rides.map(r => r.id)), missing = [...new Set(S.log.filter(e => !rideIds.has(e.r)).map(e => e.r))];
+  missing.forEach(id => S.rides.push({ id, name: "Restored ride (" + id + ")", park: S.parks[0] ? S.parks[0].id : "", kind: "plain", retired: true, songs: [] }));
+  save(); toast("Added " + missing.length + " placeholder ride" + (missing.length === 1 ? "" : "s") + " — rename them in Settings"); selfCheck();
 }
 
 /* ---------- events ---------- */
@@ -1591,6 +1804,14 @@ document.addEventListener("click", e => {
     case "rideEdit": rideForm(S.rides.find(r => r.id === id)); break;
     case "songs": songsSheet(id); break;
     case "export": doExport(); break;
+    case "tripAdd": tripForm(); break;
+    case "welcome": showWelcome(); break;
+    case "selfCheck": selfCheck(); break;
+    case "fixOrphans": fixOrphans(); break;
+    case "tripEdit": tripForm(S.trips.find(t => t.id === id)); break;
+    case "tripStats": tripSel = id; period = "trip"; stab = "overview"; tab = "stats"; $("scroller").scrollTop = 0; render(); break;
+    case "nagLater": S.backupSnooze = Date.now() + 7 * 86400000; save(); toast("I'll remind you in a week"); break;
+    case "restorePre": restorePreUpdate(); break;
     case "copy": doCopy(); break;
     case "import": $("fileIn").click(); break;
     case "pasteImport": importText($("pasteIn").value); break;
@@ -1611,6 +1832,7 @@ $("parkDay").onchange = () => {
   save();
 };
 $("from").onchange = $("to").onchange = render;
+$("tripPick").onchange = () => { tripSel = $("tripPick").value; render(); };
 document.addEventListener("change", e => {
   const sk = e.target.dataset && e.target.dataset.stat;
   if (sk) { S.statsOff = Object.assign({}, S.statsOff, { [sk]: !e.target.checked }); save(); const st = STAT_SECTIONS.find(x => x[0] === sk); toast(st[1].replace(/^\S+\s/, "") + (e.target.checked ? " on" : " off")); return; }
@@ -1629,6 +1851,8 @@ if (firstRun) {
   } catch (e) {}
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
 }
+if (!S.welcomed) { if (firstRun && !localStorage.getItem(OLD_KEY)) setTimeout(showWelcome, 400); else S.welcomed = true; }
+if (!S.tripsSeeded) { S.tripsSeeded = true; autoTripsFromStays(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 if (S._catalogAdded) { delete S._catalogAdded; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} setTimeout(() => toast("🎭 New rides & shows added to your list"), 800); }
 try { const ov = visitsOf(today()).find(v => !v.out); if (ov && S.parks.some(p => p.id === ov.park)) curPark = ov.park; } catch (e) {}
 render();
