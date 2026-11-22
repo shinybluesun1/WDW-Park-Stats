@@ -12,12 +12,11 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Monoton&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Monoton&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{--bg:#0d0b1a;--panel:#17142b;--panel2:#201c3a;--line:#2e2950;--text:#f3efff;--muted:#a59fc4;--accent:#ff4fa3;--accent2:#3de3ff;--gold:#ffd23f;--good:#5dff9d;--r:16px}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--text);font-family:"Space Grotesk",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:"Space Grotesk",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;height:100%;overflow:hidden;overscroll-behavior:none}
 body{position:fixed;inset:0;height:var(--app-h,auto);display:flex;flex-direction:column;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);background:var(--bg)}
 #scroller{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-top:env(safe-area-inset-top);padding-bottom:24px;background:radial-gradient(1200px 500px at 50% -200px,#3a1d5c55,transparent),var(--bg)}
 header{padding:16px 16px 4px;text-align:center}
@@ -53,10 +52,9 @@ input,select,textarea{font:inherit;color:var(--text);background:var(--panel2);bo
 textarea{min-height:90px;resize:vertical}
 input[type=date],input[type=time]{color-scheme:dark;-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;display:block;min-height:44px;text-align:left}
 input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left;min-width:0}
-.row>*{min-width:0}
 label{font-size:13px;color:var(--muted);display:block;margin:12px 0 6px}
 .row{display:flex;gap:10px;align-items:center}
-.row>*{flex:1}
+.row>*{flex:1;min-width:0}
 .btn{font:inherit;font-weight:500;border-radius:12px;padding:11px 16px;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer}
 .btn.pri{background:var(--accent);border-color:var(--accent);color:#1a0010}
 .btn.danger{color:#ff7a8a;border-color:#5a2533}
@@ -81,8 +79,7 @@ label{font-size:13px;color:var(--muted);display:block;margin:12px 0 6px}
 .note{font-size:13px;color:var(--muted);line-height:1.5}
 .datebar{display:flex;align-items:center;gap:8px}
 .datebar .btn{flex:none;padding:10px 14px}
-.datebar .lbl{flex:1;text-align:center;font-weight:700;font-size:17px;position:relative}
-.datebar .lbl{overflow:hidden;min-width:0}
+.datebar .lbl{flex:1;text-align:center;font-weight:700;font-size:17px;position:relative;overflow:hidden;min-width:0}
 .datebar input{position:absolute;inset:0;width:100%;height:100%;min-width:0;max-width:100%;opacity:0;cursor:pointer}
 .rides{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .ridebtn{position:relative;text-align:left;padding:13px 12px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit;font-size:14px;font-weight:500;line-height:1.25;cursor:pointer;min-height:64px;transition:transform .08s}
@@ -142,7 +139,7 @@ nav button.on{color:var(--accent)}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:var(--text);color:var(--bg);padding:11px 14px 11px 16px;border-radius:12px;font-size:14px;display:flex;gap:14px;align-items:center;transition:.2s;z-index:30;max-width:92vw}
 #toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
 #toast button{background:none;border:0;color:var(--accent);font:inherit;font-weight:700;cursor:pointer}
-#sheet{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:20}
+#sheet{position:fixed;top:0;left:0;right:0;height:var(--app-h,100%);background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:20}
 #sheet.show{display:flex}
 .sheet-card{background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;width:100%;max-width:640px;max-height:88vh;overflow:auto;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
 .sheet-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -151,6 +148,9 @@ nav button.on{color:var(--accent)}
 .opt .a{color:var(--muted);font-size:12px}
 .btnrow{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
 .btnrow .btn{flex:1}
+/* Home-screen apps: 100vh is the full screen there, even when iOS under-reports the viewport */
+html.standalone body{height:var(--app-h,100vh)}
+html.standalone #sheet{height:var(--app-h,100vh)}
 @media (min-width:700px){
   main,#lineBanner{max-width:980px}
   .rides{grid-template-columns:repeat(3,1fr)}
@@ -252,7 +252,7 @@ nav button.on{color:var(--accent)}
 (() => {
 "use strict";
 const KEY = "parkStats.v2", OLD_KEY = "cosmicSongTracker.v1";
-const APP_VERSION = "2026-11-22.1";
+const APP_VERSION = "2026-11-22.3";
 const COLORS = ["#ff4fa3","#3de3ff","#ffd23f","#5dff9d","#b78cff","#ff8a3d","#4f8bff","#ff5f5f","#c6ff3d","#3dffd0","#ff9be0","#9aa7ff"];
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const $ = id => document.getElementById(id);
@@ -264,6 +264,7 @@ const today = () => ymd(new Date());
 const addDays = (s, n) => { const d = pd(s); d.setDate(d.getDate() + n); return ymd(d); };
 const daysBetween = (a, b) => Math.round((pd(b) - pd(a)) / 86400000);
 const money = n => "$" + (Math.round(n * 100) / 100).toLocaleString(undefined, { minimumFractionDigits: n < 100 ? 2 : 0, maximumFractionDigits: n < 100 ? 2 : 0 });
+const pl = (n, one, many) => n + " " + (n === 1 ? one : (many || one + "s"));
 const num = n => Math.round(n).toLocaleString();
 const dLabel = (s, o) => pd(s).toLocaleDateString([], o || { weekday: "short", month: "short", day: "numeric", year: pd(s).getFullYear() !== new Date().getFullYear() ? "numeric" : undefined });
 const tLabel = t => new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
@@ -339,7 +340,48 @@ function defaults(){
 
 /* ---------- load / save ---------- */
 function valid(o){ return o && o.v === 2 && Array.isArray(o.parks) && Array.isArray(o.rides) && Array.isArray(o.log); }
+function sanitize(o){
+  const isCol = c => typeof c === "string" && /^#[0-9a-fA-F]{3,8}$/.test(c);
+  const isD = d => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d);
+  const isHM = t => typeof t === "string" && /^\d{1,2}:\d{2}$/.test(t);
+  const str = (v, n) => String(v == null ? "" : v).slice(0, n || 200);
+  const nOrBlank = v => v === "" || v == null ? "" : (isFinite(+v) ? +v : "");
+  const idOk = v => typeof v === "string" && /^[A-Za-z0-9_.:+~@-]{1,80}$/.test(v);
+  o.parks = (o.parks || []).filter(p => p && idOk(p.id)).map((p, i) => ({ id: p.id, name: str(p.name, 60) || "Park", color: isCol(p.color) ? p.color : COLORS[i % COLORS.length] }));
+  o.rides = (o.rides || []).filter(r => r && idOk(r.id)).map(r => {
+    const x = Object.assign({}, r, { name: str(r.name, 100) || "Ride", park: str(r.park, 80), kind: ["plain", "song", "score"].includes(r.kind) ? r.kind : "plain", retired: !!r.retired });
+    x.songs = (Array.isArray(r.songs) ? r.songs : []).filter(sg => sg && idOk(sg.id)).map((sg, i) => ({ id: sg.id, name: str(sg.name, 100) || "Song", artist: str(sg.artist, 100), retired: !!sg.retired, color: isCol(sg.color) ? sg.color : COLORS[i % COLORS.length] }));
+    if (x.show !== undefined) x.show = !!x.show; if (x.ll !== undefined) x.ll = !!x.ll; if (x.biv !== undefined) x.biv = !!x.biv;
+    return x;
+  });
+  o.log = (o.log || []).filter(e => e && idOk(e.id) && typeof e.r === "string" && isFinite(+e.t)).map(e => {
+    const x = { id: e.id, t: +e.t, d: isD(e.d) ? e.d : ymd(new Date(+e.t)), r: e.r };
+    if (typeof e.song === "string") x.song = e.song;
+    if (e.score != null && isFinite(+e.score)) x.score = Math.round(+e.score);
+    if (e.biv) x.biv = true; if (e.ll) x.ll = true;
+    if (e.w && typeof e.w === "object" && isFinite(+e.w.b)) x.w = { p: e.w.p != null && isFinite(+e.w.p) ? Math.round(+e.w.p) : null, b: Math.max(0, Math.round(+e.w.b)), s: isFinite(+e.w.s) ? +e.w.s : +e.t, to: e.w.to === "board" ? "board" : "merge", tm: !!e.w.tm };
+    return x;
+  });
+  const days = {};
+  Object.keys(o.days && typeof o.days === "object" ? o.days : {}).forEach(d => {
+    if (!isD(d)) return; const v = o.days[d] || {}, x = {};
+    if (isFinite(+v.steps) && +v.steps > 0) x.steps = Math.round(+v.steps);
+    if (v.visit) x.visit = true;
+    const vs = (Array.isArray(v.visits) ? v.visits : []).filter(q => q && isHM(q.in)).map(q => ({ park: str(q.park, 80), in: q.in, out: isHM(q.out) ? q.out : "" }));
+    if (vs.length) x.visits = vs;
+    days[d] = x;
+  });
+  o.days = days;
+  o.passes = (o.passes || []).filter(p => p && idOk(p.id) && isD(p.start) && isD(p.end)).map(p => ({ id: p.id, name: str(p.name, 80), start: p.start, end: p.end, cost: +p.cost || 0, ticket: nOrBlank(p.ticket) }));
+  o.tickets = (o.tickets || []).filter(p => p && idOk(p.id) && isD(p.start) && isD(p.end)).map(p => ({ id: p.id, name: str(p.name, 80), start: p.start, end: p.end, cost: +p.cost || 0 }));
+  o.trips = (o.trips || []).filter(t => t && idOk(t.id) && isD(t.start) && isD(t.end)).map(t => Object.assign({ id: t.id, name: str(t.name, 80), start: t.start, end: t.end }, t.auto ? { auto: true } : {}));
+  o.stays = (o.stays || []).filter(x => x && idOk(x.id) && isD(x.in) && isD(x.out)).map(x => ({ id: x.id, hotel: str(x.hotel, 100), in: x.in, out: x.out, cost: nOrBlank(x.cost), points: nOrBlank(x.points), rating: [1, 2, 3, 4, 5].includes(+x.rating) ? +x.rating : "", notes: str(x.notes, 2000) }));
+  o.journal = (o.journal || []).filter(j => j && idOk(j.id) && isD(j.d)).map(j => ({ id: j.id, d: j.d, park: str(j.park, 80), text: str(j.text, 5000), c: +j.c || 0 }));
+  if (o.line && !(typeof o.line.r === "string" && isFinite(+o.line.s))) delete o.line;
+  return o;
+}
 function normalize(o){
+  sanitize(o);
   o.days = o.days && typeof o.days === "object" ? o.days : {};
   if (!["pass","tickets","off"].includes(o.costMode)) o.costMode = "pass";
   if (o.line && !(o.line.r && isFinite(o.line.s))) delete o.line;
@@ -376,7 +418,7 @@ const FEATURES = [
   ["steps","👟 Steps","Daily step count and step stats"],
   ["songs","🎵 Song picking","Ask which song played on song rides"],
   ["scores","🎯 Score entry","Ask for your score on score rides"],
-  ["hotels","🧳 Trips & hotels","Trips tab with hotel stays, nights and points"],
+  ["hotels","🧳 Trips & hotels","Vacation summaries plus a log of your hotel stays"],
   ["journal","✨ Journal","Magical moments tab"],
 ];
 const F = k => !(S.features && S.features[k] === false);
@@ -549,9 +591,7 @@ function lineBoard(){
   const L = S.line; if (!L) return;
   const now = Date.now();
   const w = { p: L.p, b: Math.max(0, Math.round((now - L.s) / 60000)), s: L.s, to: hasLL(ride(L.r)) ? "merge" : "board", tm: true };
-  const saveDay = curDay; curDay = ymd(new Date(L.s));
   tapRide(L.r, { w, t: now, d: ymd(new Date(L.s)) });
-  curDay = saveDay;
 }
 function lineMenu(){
   const L = S.line; if (!L) return;
@@ -567,19 +607,6 @@ function lineMenu(){
   }, { focus: false, saveLabel: "Save changes", onDelete: () => { delete S.line; save(); toast("Timer stopped — nothing logged"); },
     confirmTitle: "Stop the timer?", deleteMsg: `Stop timing ${ride(L.r).name}? The ride won't be logged.`, confirmLabel: "Stop timer", keepLabel: "Keep timing" });
   const del = document.getElementById("fDel"); if (del) del.textContent = "Stop timer";
-}
-function waitEdit(id){
-  const e = S.log.find(x => x.id === id); if (!e) return;
-  const isNew = !e.w, to = e.w ? e.w.to : (hasLL(ride(e.r)) ? "merge" : "board");
-  openForm((isNew ? "⏳ Add wait for " : "⏳ Wait for ") + ride(e.r).name, [
-    { k: "p", label: "Posted wait (minutes)", type: "number", value: e.w && e.w.p ? e.w.p : "" },
-    { k: "b", label: to === "merge" ? "Actual minutes until you reached the merge (your best guess is fine)" : "Actual minutes until you were in the boarding area (your best guess is fine)", type: "number", value: e.w ? e.w.b : "", req: true },
-  ], v => {
-    const b = Math.max(0, Math.round(+v.b || 0));
-    e.w = Object.assign({ s: e.t - b * 60000, to }, e.w, { p: v.p ? Math.round(+v.p) : null, b }); save();
-    if (isNew) toast("⏳ Wait added");
-  }, { focus: isNew, saveLabel: isNew ? "Add wait" : "Save", onDelete: isNew ? null : () => { delete e.w; save(); toast("Wait time removed"); }, confirmTitle: "Remove the wait time?", deleteMsg: "Remove the wait time from this ride? The ride stays logged.", confirmLabel: "Remove wait", keepLabel: "Keep wait" });
-  const del = document.getElementById("fDel"); if (del) del.textContent = "Remove wait";
 }
 function logEdit(id){
   const e = S.log.find(x => x.id === id); if (!e) return;
@@ -833,7 +860,7 @@ function renderStats(){
 
   // Compare with previous period
   if (prev) {
-    const pL = S.log.filter(e => e.d >= prev[0] && e.d <= prev[1]);
+    const pL = S.log.filter(e => e.d >= prev[0] && e.d <= prev[1] && counted(e));
     const pD = parkDaysIn(prev[0], prev[1]).size;
     const pH = Object.keys(S.days).filter(d => d >= prev[0] && d <= prev[1]).reduce((s, d) => s + hoursOf(d), 0);
     const pS = Object.keys(S.days).filter(d => d >= prev[0] && d <= prev[1]).reduce((s, d) => s + (+S.days[d].steps || 0), 0);
@@ -1178,7 +1205,7 @@ function helpHtml(){
 function showWelcome(){
   if (!S.welcomed) { S.welcomed = true; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   const feats = FEATURES.map(([k, name, desc]) => `<label class="feat"><div class="grow"><div>${name}</div><div class="t">${desc}</div></div><span class="sw"><input type="checkbox" data-wfeat="${k}" ${F(k) ? "checked" : ""}><span></span></span></label>`).join("");
-  const body = openSheet("Welcome to Park Stats ✨", `<p style="line-height:1.5;margin:6px 0 0">Track the rides and shows you do, the songs and scores you get, your standby waits, park days and more — all saved privately on this phone.</p>
+  const body = openSheet("Welcome to Park Stats ✨", `<p style="line-height:1.5;margin:6px 0 0">Your personal log for park days. Keep track of every ride and show, the songs and scores you get, how long you wait, and more. Everything stays private on this phone.</p>
     <div class="secl">Pick what you want to track</div>
     <div>${feats}</div>
     <div class="secl">Cost tracking</div>
@@ -1309,7 +1336,7 @@ function renderSettings(){
   h += `<h2>Backup &amp; new phone</h2><div class="card"><p class="note" style="margin-top:0">Everything is saved on this phone only. Export a backup now and then — tap Export, then "Save to Files" or email it to yourself. On a new phone, open the app and Import that file. Backups from your old song tracker work here too.</p>
     <div class="btnrow" style="margin-top:4px"><button class="btn" data-act="export">Export</button><button class="btn" data-act="import">Import</button><button class="btn" data-act="copy">Copy text</button></div>
     <details style="margin-top:12px"><summary class="note">Or paste backup text</summary><textarea id="pasteIn" placeholder="Paste backup text here" style="margin-top:8px;font:12px ui-monospace,monospace"></textarea><button class="btn sm" style="margin-top:8px" data-act="pasteImport">Import pasted text</button></details>
-    <p class="note" style="margin-bottom:0">${S.log.length} rides · ${Object.keys(S.days).length} days · ${S.passes.length} passes · ${S.tickets.length} tickets · ${S.stays.length} stays · ${S.journal.length} moments</p></div>`;
+    <p class="note" style="margin-bottom:0">${pl(S.log.length, "ride")} · ${pl(Object.keys(S.days).length, "day")} · ${pl(S.passes.length, "pass", "passes")} · ${pl(S.tickets.length, "ticket")} · ${pl(S.stays.length, "stay")} · ${pl(S.journal.length, "moment")}</p></div>`;
   let preInfo = null; try { preInfo = JSON.parse(localStorage.getItem(PRE_KEY)); } catch (e) {}
   h += `<h2>Safety</h2><div class="card">
     <div class="row"><div class="grow"><div>Last backup</div><div class="t">${S.lastBackup ? dLabel(ymd(new Date(S.lastBackup)), { month: "short", day: "numeric", year: "numeric" }) + " · " + backupAge() + " days ago" : "Never — tap Export above"}</div></div></div>
@@ -1444,7 +1471,14 @@ function importText(txt){
       const mergeArr = (k) => { const have = new Set(S[k].map(x => x.id)); o[k].forEach(x => { if (x && x.id && !have.has(x.id)) S[k].push(x); }); };
       mergeArr("parks"); mergeArr("rides"); mergeArr("log"); mergeArr("passes"); mergeArr("tickets"); mergeArr("trips"); mergeArr("stays"); mergeArr("journal");
       o.rides.forEach(r => { const mine = S.rides.find(x => x.id === r.id); if (mine && mine !== r) { const hs = new Set(mine.songs.map(s => s.id)); r.songs.forEach(s => { if (!hs.has(s.id)) mine.songs.push(s); }); } });
-      Object.keys(o.days).forEach(d => { if (!S.days[d]) S.days[d] = o.days[d]; });
+      Object.keys(o.days).forEach(d => {
+        const a = S.days[d], b2 = o.days[d];
+        if (!a) { S.days[d] = b2; return; }
+        const key = v => v.park + "|" + v.in + "|" + v.out, seen = new Set((a.visits || []).map(key));
+        const visits = (a.visits || []).concat((b2.visits || []).filter(v => !seen.has(key(v)))).sort((x, y) => (toMin(x.in) || 0) - (toMin(y.in) || 0));
+        S.days[d] = Object.assign({}, a, { steps: Math.max(+a.steps || 0, +b2.steps || 0) || undefined, visit: !!(a.visit || b2.visit) || undefined, visits: visits.length ? visits : undefined });
+        Object.keys(S.days[d]).forEach(k => { if (S.days[d][k] === undefined) delete S.days[d][k]; });
+      });
       closeSheet(); save(); toast("Merged");
     };
     return;
@@ -1635,15 +1669,26 @@ function safeAreas(){
 function fitScreen(){
   const ih = window.innerHeight, ch = document.documentElement.clientHeight, vv = window.visualViewport ? Math.round(visualViewport.height) : 0;
   const standalone = navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+  document.documentElement.classList.toggle("standalone", standalone);
   const iphone = /iPhone|iPod/.test(navigator.userAgent), portrait = ih >= window.innerWidth;
   const fullH = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
   const sa = safeAreas();
+  // Let the CSS (100vh in home-screen mode) do the work, then measure what it actually gave us.
+  document.body.style.removeProperty("--app-h");
+  const cssH = Math.round(document.body.getBoundingClientRect().height);
+  if (!standalone || !iphone || cssH >= fullH - 1 || cssH > ih + 1) {
+    SCREEN_INFO = { innerHeight: ih, clientHeight: ch, visualViewport: vv, screen: fullH, safeTop: sa.top, safeBottom: sa.bottom, standalone, css: cssH, used: cssH, why: standalone ? "css full height" : "normal" };
+    return;
+  }
+  // Safety net: CSS still came up short. Only correct the known iOS pattern (short by a safe-area strip).
   let h = ih, why = "normal";
   // Known iPhone home-screen glitch: the viewport comes up short by exactly the top + bottom safe areas.
   // Only then do we stretch to the full screen; any other shortfall is trusted (e.g. keyboard just closed).
-  if (standalone && iphone && ih < fullH && Math.abs(ih + sa.top + sa.bottom - fullH) <= 3) { h = fullH; why = "corrected short screen"; }
-  SCREEN_INFO = { innerHeight: ih, clientHeight: ch, visualViewport: vv, screen: fullH, safeTop: sa.top, safeBottom: sa.bottom, standalone, used: h, why };
-  document.body.style.setProperty("--app-h", h + "px");
+  const short = fullH - ih;
+  const match = [sa.top, sa.bottom, sa.top + sa.bottom].find(v => v > 0 && Math.abs(short - v) <= 3);
+  if (standalone && iphone && short > 0 && match != null) { h = fullH; why = "corrected short screen (missing " + Math.round(short) + ")"; }
+  SCREEN_INFO = { innerHeight: ih, clientHeight: ch, visualViewport: vv, screen: fullH, safeTop: sa.top, safeBottom: sa.bottom, standalone, css: cssH, used: h, why: why === "normal" ? "normal" : "safety net: " + why };
+  if (h !== cssH) document.body.style.setProperty("--app-h", h + "px");
 }
 const refit = () => { fitScreen(); setTimeout(fitScreen, 120); setTimeout(fitScreen, 500); };
 ["resize", "orientationchange", "pageshow", "focus"].forEach(ev => window.addEventListener(ev, refit));
@@ -1659,7 +1704,10 @@ async function applyUpdate(){
   try { await fetch(location.href.split("#")[0], { cache: "reload" }); } catch (e) {}
   location.reload();
 }
+const CHECK_KEY = KEY + ".lastCheck";
 async function checkForUpdate(manual){
+  if (!manual) { let last = 0; try { last = +localStorage.getItem(CHECK_KEY) || 0; } catch (e) {} if (Date.now() - last < 6 * 3600000) return; }
+  try { localStorage.setItem(CHECK_KEY, String(Date.now())); } catch (e) {}
   try {
     const r = await fetch(location.pathname + "?check=" + Date.now(), { cache: "no-store" });
     if (!r.ok) throw 0;
@@ -1705,7 +1753,7 @@ window.addEventListener("error", e => noteError("page", e.error || e.message));
 window.addEventListener("unhandledrejection", e => noteError("page", e.reason));
 function guard(where, fn){
   if (!fn) return;
-  try { fn(); }
+  try { fn(); const sec = document.getElementById("v-" + where), old = sec && sec.querySelector(".crash"); if (old) old.remove(); }
   catch (err) {
     noteError(where, err);
     const sec = document.getElementById("v-" + where);
@@ -1739,7 +1787,7 @@ function selfCheck(){
   if (F("hotels")) tryIt("Trips", TAB_RENDER.hotels);
   if (F("journal")) tryIt("Journal", renderJournal);
   SET_TABS.forEach(([k, label]) => tryIt("Settings · " + label, () => { sstab = k; renderSettings(); }));
-  Object.assign({}, saved); tab = saved.tab; stab = saved.stab; sstab = saved.sstab; period = saved.period;
+  tab = saved.tab; stab = saved.stab; sstab = saved.sstab; period = saved.period;
   render();
   const bad = screens.filter(x => !x[1]);
   const si = SCREEN_INFO;
@@ -1749,7 +1797,7 @@ function selfCheck(){
     ${issues.length ? `<div class="secl">Data</div>${issues.map(t => `<div class="t" style="color:var(--text);margin:6px 0">• ${esc(t)}</div>`).join("")}${fixes.map(([a, l]) => `<button class="btn sm" style="margin-top:6px" data-act="${a}">${esc(l)}</button>`).join("")}` : `<div class="secl">Data</div><div class="t">✅ All entries point to real rides, songs and dates.</div>`}
     <div class="secl">Screens</div><div class="t" style="line-height:1.7">${screens.map(([n, ok]) => (ok ? "✅ " : "❌ ") + esc(n)).join("<br>")}</div>
     ${APP_ERRORS.length ? `<div class="secl">Recent errors</div><div class="t" style="font-family:ui-monospace,monospace;font-size:11px;line-height:1.5">${APP_ERRORS.slice(-5).map(x => esc(x.where + ": " + x.msg)).join("<br>")}</div><p class="note">If something keeps breaking, send a screenshot of this to whoever helps you with the app.</p>` : ""}
-    <div class="secl">Screen size</div><div class="t" style="font-family:ui-monospace,monospace;font-size:11px">${esc(JSON.stringify(si))}</div>`);
+    <div class="secl">Screen size</div><div class="t" style="font-family:ui-monospace,monospace;font-size:12px;line-height:1.6">${Object.keys(si).map(k => esc(k) + ": " + esc(String(si[k]))).join("<br>")}</div>`);
 }
 function fixOrphans(){
   const rideIds = new Set(S.rides.map(r => r.id)), missing = [...new Set(S.log.filter(e => !rideIds.has(e.r)).map(e => e.r))];
@@ -1769,9 +1817,7 @@ document.addEventListener("click", e => {
     case "ride": if (held) { held = false; break; } tapRide(id); break;
     case "lineBoard": lineBoard(); break;
     case "lineMenu": lineMenu(); break;
-    case "waitEdit": e.preventDefault(); waitEdit(id); break;
     case "logEdit": logEdit(id); break;
-    case "delLog": { const ent = S.log.find(x => x.id === id); if (!ent) break; S.log = S.log.filter(x => x !== ent); save(); toast("Ride deleted", "Undo", () => { S.log.push(ent); save(); }); break; }
     case "period": period = el.dataset.k; render(); break;
     case "sstab": sstab = el.dataset.k; $("scroller").scrollTop = 0; render(); break;
     case "stab": stab = el.dataset.k; $("scroller").scrollTop = 0; render(); break;
