@@ -23,7 +23,6 @@ header{padding:16px 16px 4px;text-align:center}
 h1{font-family:Monoton,cursive;font-weight:400;font-size:clamp(24px,8vw,34px);margin:0;background:linear-gradient(90deg,var(--accent),var(--gold),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
 
 main{max-width:640px;margin:0 auto;padding:4px 14px}
-.ridebtn{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .ridebtn.holding{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset;transition:box-shadow .55s}
 #lineBanner{max-width:640px;margin:6px auto 0;padding:0 14px}
 .lb{display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#3a2a10,#2b1640);border:1px solid var(--gold);border-radius:16px;padding:10px 10px 10px 14px}
@@ -82,7 +81,7 @@ label{font-size:13px;color:var(--muted);display:block;margin:12px 0 6px}
 .datebar .lbl{flex:1;text-align:center;font-weight:700;font-size:17px;position:relative;overflow:hidden;min-width:0}
 .datebar input{position:absolute;inset:0;width:100%;height:100%;min-width:0;max-width:100%;opacity:0;cursor:pointer}
 .rides{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.ridebtn{position:relative;text-align:left;padding:13px 12px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit;font-size:14px;font-weight:500;line-height:1.25;cursor:pointer;min-height:64px;transition:transform .08s}
+.ridebtn{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;position:relative;text-align:left;padding:13px 12px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit;font-size:14px;font-weight:500;line-height:1.25;cursor:pointer;min-height:64px;transition:transform .08s}
 .ridebtn:active{transform:scale(.97);background:var(--panel2)}
 .ridebtn .k{display:block;font-size:11px;color:var(--muted);margin-top:4px;font-weight:400}
 .ridebtn .n{position:absolute;top:8px;right:8px;background:var(--accent);color:#1a0010;font-size:11px;font-weight:700;border-radius:99px;padding:1px 7px}
@@ -130,18 +129,28 @@ label{font-size:13px;color:var(--muted);display:block;margin:12px 0 6px}
 .cols .c i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--accent2);min-height:2px}
 .cols .c em{font-style:normal;font-size:9px;color:var(--muted);margin-top:4px;white-space:nowrap}
 .cols .c u{text-decoration:none;font-size:9px;color:var(--text);margin-bottom:2px}
+.sharebtn{display:inline-flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0}
+.shareic{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-top:-2px}
+.countdown{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:12px 14px;border-radius:16px;border:1px solid #ffd23f55;background:linear-gradient(120deg,#2b1640,#17142b);color:var(--text);text-align:left;font:inherit;cursor:pointer}
+.countdown .cd-ic{font-size:28px;line-height:1}.countdown b{display:block;font-size:18px}.countdown .t{display:block;font-size:13px;color:var(--muted);margin-top:2px}
 details.more summary{list-style:none;cursor:pointer;color:var(--accent2);font-size:14px;padding:4px 0}
 details.more summary::-webkit-details-marker{display:none}
 nav{flex:none;position:relative;display:flex;background:#100d22;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav button{flex:1;min-width:0;background:none;border:0;color:var(--muted);font:inherit;font-size:10.5px;padding:9px 0 11px;cursor:pointer}
 nav button .ic{display:block;font-size:20px;margin-bottom:2px}
 nav button.on{color:var(--accent)}
+#cele{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:20px;z-index:25}
+#cele.show{display:flex}
+.cele-card{background:linear-gradient(160deg,#2b1640,#17142b);border:1px solid var(--gold);border-radius:22px;padding:22px 20px 18px;width:100%;max-width:360px;text-align:center;box-shadow:0 0 40px #ffd23f33}
+.cele-card b{font-size:22px;display:block}.cele-card .note{font-size:15px;color:var(--text);margin:10px 0 0}
+.cele-big{font-size:46px;line-height:1;margin-bottom:8px}
+#confetti{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:40}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:var(--text);color:var(--bg);padding:11px 14px 11px 16px;border-radius:12px;font-size:14px;display:flex;gap:14px;align-items:center;transition:.2s;z-index:30;max-width:92vw}
 #toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
 #toast button{background:none;border:0;color:var(--accent);font:inherit;font-weight:700;cursor:pointer}
-#sheet{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:20}
+#sheet{position:fixed;top:0;left:0;right:0;bottom:var(--navh,0px);padding-bottom:var(--kb,0px);transition:padding-bottom .15s;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:20}
 #sheet.show{display:flex}
-.sheet-card{background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;width:100%;max-width:640px;max-height:88vh;overflow:auto;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+.sheet-card{background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;width:100%;max-width:640px;max-height:min(88vh,calc(100% - 24px - env(safe-area-inset-top)));overflow:auto;padding:16px 16px 20px}
 .sheet-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .sheet-h b{font-size:18px}
 .opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:14px;margin-top:8px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;cursor:pointer}
@@ -181,6 +190,7 @@ html.standalone{min-height:min(100lvh,calc(100% + env(safe-area-inset-top)))}
 <main>
   <section id="v-today" class="on">
     <div id="backupNag" style="display:none"></div>
+    <div id="countdown" style="display:none"></div>
     <div class="datebar" style="margin-top:10px">
       <button class="btn" data-act="day" data-n="-1">‹</button>
       <div class="lbl"><span id="dayLbl"></span><input type="date" id="dayPick" aria-label="Pick date"></div>
@@ -206,7 +216,7 @@ html.standalone{min-height:min(100lvh,calc(100% + env(safe-area-inset-top)))}
   </section>
 
   <section id="v-stats">
-    <h2>Time period <button class="btn sm" data-act="shareStats">📤 Share stats</button></h2>
+    <h2>Time period <button class="btn sm sharebtn" data-act="shareStats"><svg class="shareic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M7 10H5.5A1.5 1.5 0 0 0 4 11.5v8A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 18.5 10H17"/></svg>Share</button></h2>
     <div class="chips" id="periodChips"></div>
     <div id="tripPickWrap" style="display:none;margin-top:8px"><select id="tripPick" aria-label="Choose a trip"></select></div>
     <div class="row" id="customRange" style="display:none;margin-top:8px">
@@ -247,15 +257,21 @@ html.standalone{min-height:min(100lvh,calc(100% + env(safe-area-inset-top)))}
   <button data-act="tab" data-v="set"><span class="ic">⚙️</span>Settings</button>
 </nav>
 
+<div id="cele"><div class="cele-card"><div class="cele-big">🎉</div><b id="celeT"></b><p class="note" id="celeS"></p><div class="btnrow"><button class="btn" id="celeNo">Dismiss</button><button class="btn pri" id="celeGo">🎉 Celebrate</button></div></div></div>
 <div id="toast"><span id="toastMsg"></span><button id="toastBtn"></button></div>
 <div id="sheet"><div class="sheet-card"><div class="sheet-h"><b id="sheetTitle"></b><button class="x" data-act="closeSheet" aria-label="Close">×</button></div><div id="sheetBody"></div></div></div>
 <input type="file" id="fileIn" accept=".json,application/json,text/plain" hidden>
 
 <script>
+/* Park Stats — sections in this file, in order:
+   defaults (parks, rides, songs) · load/save & data cleaning · lookups & features · pop-up helpers ·
+   logging · celebrations · standby timer · ride details · Today · Stats · pass & tickets · hotels ·
+   help & welcome · trips · journal · settings · backup & import · share card · screen fit & keyboard ·
+   offline & updates · self-check · button handling · start-up */
 (() => {
 "use strict";
 const KEY = "parkStats.v2", OLD_KEY = "cosmicSongTracker.v1";
-const APP_VERSION = "2026-11-22.6";
+const APP_VERSION = "2026-12-04.1";
 const COLORS = ["#ff4fa3","#3de3ff","#ffd23f","#5dff9d","#b78cff","#ff8a3d","#4f8bff","#ff5f5f","#c6ff3d","#3dffd0","#ff9be0","#9aa7ff"];
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const $ = id => document.getElementById(id);
@@ -385,9 +401,7 @@ function sanitize(o){
 }
 function normalize(o){
   sanitize(o);
-  o.days = o.days && typeof o.days === "object" ? o.days : {};
   if (!["pass","tickets","off"].includes(o.costMode)) o.costMode = "pass";
-  if (o.line && !(o.line.r && isFinite(o.line.s))) delete o.line;
   if (!o.features || typeof o.features !== "object") o.features = {};
   if ((o.catalog || 1) < 3) o.rides.forEach(r => { if (r.ll === undefined && !r.show) r.ll = !NO_LL.has(r.id); });
   if ((o.catalog || 1) < CATALOG) {
@@ -422,7 +436,9 @@ const FEATURES = [
   ["songs","🎵 Song picking","Ask which song played on song rides"],
   ["scores","🎯 Score entry","Ask for your score on score rides"],
   ["hotels","🧳 Trips & hotels","Vacation summaries plus a log of your hotel stays"],
+  ["countdown","⏳ Trip countdown","Days until your next hotel stay, on the Today screen"],
   ["journal","✨ Journal","Magical moments tab"],
+  ["celebrate","🎉 Celebrations","Pop-ups for ride milestones and new high scores"],
 ];
 const F = k => !(S.features && S.features[k] === false);
 const isShow = id => !!(S.rides.find(r => r.id === id) || {}).show;
@@ -539,7 +555,7 @@ try { curPark = localStorage.getItem(KEY + ".park"); } catch (e) {}
 const allTimeStart = () => [S.log[0] && S.log.reduce((m, e) => e.d < m ? e.d : m, S.log[0].d), Object.keys(S.days).sort()[0], today()].filter(Boolean).sort()[0];
 
 /* ---------- logging ---------- */
-function addLog(rideId, extra){
+function addLog(rideId, extra, newBest){
   const now = new Date();
   const t = curDay === today() ? now.getTime() : pd(curDay).getTime() + (now.getHours() * 60 + now.getMinutes()) * 60000;
   const e = Object.assign({ id: uid(), t, d: curDay, r: rideId }, extra || {});
@@ -548,6 +564,40 @@ function addLog(rideId, extra){
   try { navigator.vibrate && navigator.vibrate(25); } catch (err) {}
   const r = ride(rideId), sg = e.song ? songOf(r, e.song) : null;
   toast("Logged " + (sg ? sg.name : r.name) + (e.score != null ? " · " + num(e.score) : "") + (e.w ? " · ⏳ " + fmtMin(e.w.b) : ""), "Undo", () => { S.log = S.log.filter(x => x.id !== e.id); save(); });
+  // milestones (25, 50, 100, then every 100) and new all-time high scores
+  const count = S.log.filter(x => x.r === rideId).length, wins = [];
+  if (count === 25 || count === 50 || (count >= 100 && count % 100 === 0)) wins.push({ title: count + "th " + (r.show ? "time" : "ride") + "!", text: r.show ? `You've seen ${r.name} ${count} times.` : `That's ${r.name} ${count} times.`, short: "🎉 " + count + "th " + (r.show ? "time at " : "ride on ") + r.name + "!" });
+  if (newBest) wins.push({ title: "🏆 New high score!", text: `${r.name} · ${num(newBest.score)} beats your old best of ${num(newBest.old)}.`, short: "🏆 New personal best!" });
+  if (wins.length) setTimeout(() => celebrate(wins), 500);
+}
+/* ---------- celebrations ---------- */
+function celebrate(wins){
+  if (!F("celebrate")) { setTimeout(() => toast(wins.map(w => w.short).join("  ")), 1800); return; }
+  const ov = $("cele");
+  $("celeT").textContent = wins.length > 1 ? "Two reasons to celebrate!" : wins[0].title;
+  $("celeS").innerHTML = wins.map(w => (wins.length > 1 ? "<b>" + esc(w.title) + "</b> " : "") + esc(w.text)).join("<br><br>");
+  ov.classList.add("show");
+  try { navigator.vibrate && navigator.vibrate([30, 60, 30]); } catch (e) {}
+}
+function confetti(ms){
+  const cv = document.createElement("canvas"), dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.id = "confetti"; cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
+  document.body.appendChild(cv);
+  const x = cv.getContext("2d"); x.scale(dpr, dpr);
+  const cols = ["#ff4fa3", "#3de3ff", "#ffd23f", "#5dff9d", "#b78cff", "#ff8a3d", "#ffffff"];
+  const W = innerWidth, H = innerHeight;
+  const bits = Array.from({ length: 170 }, (_, i) => ({ x: W / 2 + (Math.random() - .5) * 80, y: H * .45, vx: (Math.random() - .5) * 13, vy: -Math.random() * 15 - 5,
+    w: 6 + Math.random() * 6, h: 9 + Math.random() * 8, r: Math.random() * 6, vr: (Math.random() - .5) * .35, c: cols[i % cols.length], wob: Math.random() * 6 }));
+  const start = performance.now();
+  const step = now => {
+    const t = now - start; x.clearRect(0, 0, W, H);
+    x.globalAlpha = t > ms - 700 ? Math.max(0, (ms - t) / 700) : 1;
+    bits.forEach(b => { b.vy += .32; b.vx *= .99; b.x += b.vx + Math.sin(t / 180 + b.wob) * .6; b.y += b.vy; b.r += b.vr;
+      if (b.vy > 6) b.vy = 6;
+      x.save(); x.translate(b.x, b.y); x.rotate(b.r); x.fillStyle = b.c; x.fillRect(-b.w / 2, -b.h / 2, b.w, b.h * Math.abs(Math.cos(t / 120 + b.wob))); x.restore(); });
+    if (t < ms) requestAnimationFrame(step); else cv.remove();
+  };
+  requestAnimationFrame(step);
 }
 function tapRide(id, extra){
   const r = ride(id); extra = extra || {};
@@ -562,7 +612,7 @@ function tapRide(id, extra){
     const best = Math.max(0, ...S.log.filter(e => e.r === id && e.score != null).map(e => e.score));
     openForm(r.name + " score", [{ k: "score", label: "Your score" + (best ? " (best so far: " + num(best) + ")" : ""), type: "number", placeholder: "Leave blank if you didn't see it" }]
       .concat(tracksBiv(r) ? [{ k: "biv", label: "🏆 Best in vehicle", type: "check" }] : []),
-      v => { const n = v.score === "" ? null : Math.round(+v.score); if (n != null && !isFinite(n)) return false; addLog(id, Object.assign({}, extra, n != null ? { score: n } : {}, v.biv ? { biv: true } : {})); if (n && n > best && best) setTimeout(() => toast("🏆 New personal best!"), 600); },
+      v => { const n = v.score === "" ? null : Math.round(+v.score); if (n != null && !isFinite(n)) return false; addLog(id, Object.assign({}, extra, n != null ? { score: n } : {}, v.biv ? { biv: true } : {}), n && best && n > best ? { score: n, old: best } : null); },
       { saveLabel: "Log ride" });
   } else addLog(id, extra);
 }
@@ -699,7 +749,19 @@ document.addEventListener("pointercancel", cancelHold);
 document.addEventListener("contextmenu", e => { if (e.target.closest(".ridebtn")) e.preventDefault(); });
 
 /* ---------- renderers ---------- */
+function renderCountdown(){
+  const el = $("countdown"); if (!el) return;
+  const t = today();
+  const next = F("hotels") && F("countdown") ? S.stays.filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x.in || "") && x.in >= t).sort((a, b) => a.in.localeCompare(b.in))[0] : null;
+  if (!next) { el.style.display = "none"; el.innerHTML = ""; return; }
+  const days = Math.round((pd(next.in) - pd(t)) / 86400000);
+  const big = days === 0 ? "Your trip starts today!" : days === 1 ? "Tomorrow!" : days + " days";
+  const sub = days === 0 ? "Check in at " + next.hotel : "until " + next.hotel + " · " + dLabel(next.in, { weekday: "short", month: "short", day: "numeric" });
+  el.style.display = "";
+  el.innerHTML = `<button class="countdown" data-act="tab" data-v="hotels"><span class="cd-ic">🏰</span><span><b>${esc(big)}</b><span class="t">${esc(sub)}</span></span></button>`;
+}
 function renderToday(){
+  renderCountdown();
   if (!S.parks.some(p => p.id === curPark)) curPark = S.parks[0] ? S.parks[0].id : null;
   $("dayLbl").textContent = curDay === today() ? "Today · " + dLabel(curDay, { month: "short", day: "numeric" }) : dLabel(curDay);
   $("dayPick").value = curDay;
@@ -786,7 +848,6 @@ function rideInfo(id){
   const months = {}; E.forEach(e => months[e.d.slice(0, 7)] = (months[e.d.slice(0, 7)] || 0) + 1);
   const mk = Object.keys(months).sort().reverse().slice(0, 12);
   const totalDays = parkDaysIn("0000-01-01", "9999-12-31").size;
-  const hrsInPark = Object.keys(S.days).reduce((s, d) => s + visitsOf(d).filter(v => v.park === r.park).reduce((x, v) => x + visitMins(v) / 60, 0), 0);
   let extra = "";
   if (r.kind === "song" && F("songs")) { const c = {}; E.forEach(e => { if (e.song) c[e.song] = (c[e.song] || 0) + 1; }); const tot = Object.values(c).reduce((s, n) => s + n, 0);
     extra = `<h2>Songs (all time)</h2>${bars(r.songs.filter(sg => c[sg.id] || !sg.retired).sort((x, y) => (c[y.id] || 0) - (c[x.id] || 0)).map(sg => ({ label: esc(sg.name), n: c[sg.id] || 0, color: sg.color })), tot)}`; }
@@ -860,7 +921,7 @@ function renderStats(){
   if (F("visits")) tiles.push([hrs ? (Math.round(hrs * 10) / 10).toLocaleString() : "–", "hours in parks"], [hDays ? fmtH(hrs / hDays) : "–", "avg park day"], [hrs ? (L.length / hrs).toFixed(1) : "–", "rides / hour"]);
   if (F("steps")) tiles.push([steps ? num(steps) : "–", "steps"], [stepDays.length ? num(steps / stepDays.length) : "–", "avg steps / day"], [bestStep ? num(S.days[bestStep].steps) : "–", bestStep ? "best: " + dLabel(bestStep, { month: "short", day: "numeric" }) : "best steps day"]);
   $("statTiles").innerHTML = tiles.map(([v, l]) => `<div class="stat"><b>${v}</b><span>${esc(l)}</span></div>`).join("");
-  REPORT = { label: period === "trip" && curTrip() ? curTrip().name : (P.find(x => x[0] === period) || [])[1] || "", a, b, tiles, recs: [], top: [], parks: [], scores: [], songs: [], empty: !L.length && !pdays.size };
+  REPORT = { compare: null, checklist: null, when: null, overtime: null, label: period === "trip" && curTrip() ? curTrip().name : (P.find(x => x[0] === period) || [])[1] || "", a, b, tiles, recs: [], top: [], parks: [], scores: [], songs: [], empty: !L.length && !pdays.size };
   const prev = prevRange(a, b);
 
   let h = ""; const SEC = {};
@@ -876,7 +937,8 @@ function renderStats(){
     const pD = parkDaysIn(prev[0], prev[1]).size;
     const pH = Object.keys(S.days).filter(d => d >= prev[0] && d <= prev[1]).reduce((s, d) => s + hoursOf(d), 0);
     const pS = Object.keys(S.days).filter(d => d >= prev[0] && d <= prev[1]).reduce((s, d) => s + (+S.days[d].steps || 0), 0);
-    const delta = (cur, old, label, fmt) => { const dlt = cur - old; if (!cur && !old) return ""; return `<span class="${dlt > 0 ? "up" : dlt < 0 ? "down" : ""}">${dlt > 0 ? "▲" : dlt < 0 ? "▼" : "="} ${fmt ? fmt(Math.abs(dlt)) : num(Math.abs(dlt))}</span> ${label}`; };
+    REPORT.compare = { label: prev[2], parts: [] };
+    const delta = (cur, old, label, fmt) => { if (cur || old) REPORT.compare.parts.push({ dir: Math.sign(cur - old), txt: (cur - old > 0 ? "▲ " : cur - old < 0 ? "▼ " : "= ") + (fmt ? fmt(Math.abs(cur - old)) : num(Math.abs(cur - old))) + " " + label }); const dlt = cur - old; if (!cur && !old) return ""; return `<span class="${dlt > 0 ? "up" : dlt < 0 ? "down" : ""}">${dlt > 0 ? "▲" : dlt < 0 ? "▼" : "="} ${fmt ? fmt(Math.abs(dlt)) : num(Math.abs(dlt))}</span> ${label}`; };
     const parts = [delta(pdays.size, pD, "park days"), delta(L.length, pL.length, "rides"), F("visits") ? delta(hrs, pH, "hours", v => fmtH(v)) : "", F("steps") ? delta(steps, pS, "steps") : ""].filter(Boolean);
     if (parts.length) h += `<div class="cmp">vs. ${esc(prev[2])}: ${parts.join(" · ")}</div>`;
   }
@@ -890,13 +952,8 @@ function renderStats(){
   const arrivals = [], departs = [];
   hourDays.forEach(d => { const vs = visitsOf(d).filter(v => toMin(v.in) != null); if (!vs.length) return; arrivals.push(Math.min(...vs.map(v => toMin(v.in)))); const outs = vs.filter(v => toMin(v.out) != null).map(v => toMin(v.out)); if (outs.length) departs.push(Math.max(...outs)); });
   const avgClock = arr => { if (!arr.length) return "–"; const m = Math.round(arr.reduce((s, v) => s + v, 0) / arr.length); return fmtClock(pad(Math.floor(m / 60)) + ":" + pad(m % 60)); };
-  const sorted = [...pdays].sort(); let streak = 0, run = 0, prevD = null, streakEnd = null;
-  sorted.forEach(d => { run = prevD && addDays(prevD, 1) === d ? run + 1 : 1; if (run > streak) { streak = run; streakEnd = d; } prevD = d; });
   const distinct = new Set(L.map(e => e.r));
   const activeRides = S.rides.filter(r => !r.retired && (F("shows") || !r.show));
-  const firstEver = new Map(); S.log.slice().sort((x, y) => x.t - y.t).forEach(e => { if (!firstEver.has(e.r)) firstEver.set(e.r, e.d); });
-  const newRides = [...firstEver].filter(([, d]) => d >= a && d <= b).map(([r]) => r);
-  const nights = S.stays.reduce((n, st) => { let c = 0; for (let d = st.in; d < st.out; d = addDays(d, 1)) if (d >= a && d <= b) c++; return n + c; }, 0);
   const moments = S.journal.filter(j => j.d >= a && j.d <= b).length;
   const short = d => dLabel(d, { month: "short", day: "numeric" });
   const recs = REPORT.recs = [
@@ -905,13 +962,9 @@ function renderStats(){
     hourDays.length && F("visits") ? [fmtH(hourDays.reduce((s, d) => s + hoursOf(d), 0) / hourDays.length), "average park day"] : null,
     arrivals.length && F("visits") ? [avgClock(arrivals) + " – " + avgClock(departs), "typical arrive – leave"] : null,
     [distinct.size + " / " + activeRides.length, "different rides ridden"],
-    streak > 1 ? [streak + " days", "longest streak · ended " + short(streakEnd)] : null,
-    newRides.length ? [newRides.length + "", "first-time rides" ] : null,
-    nights && F("hotels") ? [nights + (nights === 1 ? " night" : " nights"), "in hotels"] : null,
     moments && F("journal") ? [moments + " ✨", "magical moments"] : null,
   ].filter(Boolean);
-  h += `<h2>Highlights</h2><div class="card"><div class="recs">${recs.map(([v, l]) => `<div class="rec"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join("")}</div>
-    ${newRides.length ? `<p class="note" style="margin:10px 0 0">First time riding: ${newRides.map(r => esc(ride(r).name)).join(", ")}</p>` : ""}</div>`;
+  h += `<h2>Highlights</h2><div class="card"><div class="recs">${recs.map(([v, l]) => `<div class="rec"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join("")}</div></div>`;
 
   SEC.highlights = h; h = "";
   // Top rides
@@ -940,6 +993,7 @@ function renderStats(){
     <div class="prog"><div style="width:${activeRides.length ? doneCount / activeRides.length * 100 : 0}%"></div></div>
     ${notYet.length ? `<details class="more"><summary>Show the ${activeRides.length - doneCount} you haven't ridden ›</summary>${notYet.map(x => `<div style="margin-top:10px"><b style="color:${x.p.color};font-size:14px">${esc(x.p.name)}</b><div class="t" style="margin-top:3px;line-height:1.6">${x.list.map(r => esc(r.name)).join(" · ")}</div></div>`).join("")}</details>` : `<p class="note" style="margin:6px 0 0">🏆 You've ridden every active ride in this period!</p>`}</div>`;
 
+  REPORT.checklist = { done: doneCount, total: activeRides.length, notYet: notYet.map(x => ({ name: x.p.name, color: x.p.color, rides: x.list.map(r => r.name) })) };
   SEC.checklist = h; h = "";
   // When you ride
   if (L.length) {
@@ -956,6 +1010,7 @@ function renderStats(){
       <div class="cols">${hrCount.slice(lo, hi + 1).map((n, i) => `<div class="c">${n ? `<u>${n}</u>` : ""}<i style="height:${n / hmax * 80}%"></i><em>${(lo + i) % 3 === 0 ? hl(lo + i) : ""}</em></div>`).join("")}</div>
       <div class="t" style="margin-top:16px">Park days by day of week</div>
       <div class="cols" style="height:90px">${wd.map((n, i) => `<div class="c">${n ? `<u>${n}</u>` : ""}<i style="height:${n / wmax * 75}%;background:var(--accent)"></i><em>${names[i]}</em></div>`).join("")}</div>
+      ${(REPORT.when = { peak: hl(peak), hours: hrCount.slice(lo, hi + 1).map((n, i) => ({ n, label: (lo + i) % 3 === 0 ? hl(lo + i) : "" })), week: wd.map((n, i) => ({ n, label: names[i] })), fav: pdays.size ? names[wd.indexOf(Math.max(...wd))] : "" }), ""}
       ${pdays.size ? `<p class="note" style="margin:10px 0 0">Favorite day: <b>${names[wd.indexOf(Math.max(...wd))]}</b>${Math.max(...wd) > 0 ? " · most rides on " + names[wdr.indexOf(Math.max(...wdr))] + "s" : ""}</p>` : ""}</div>`;
   }
 
@@ -1002,6 +1057,8 @@ function renderStats(){
     <div class="trend">${keys.length ? keys.map(k => { const o = buckets.get(k), tot = Object.values(o).reduce((s, n) => s + n, 0);
       return `<div class="trow"><span class="lbl">${esc(bucketLabel(k))}</span><div class="stack">${Object.keys(o).map(pk => `<div style="width:${o[pk] / bmax * 100}%;background:${park(pk).color}"></div>`).join("")}</div><span class="n">${tot}</span></div>`; }).join("") : '<div class="empty">No rides.</div>'}</div></div>`;
 
+  REPORT.overtime = { max: bmax, legend: S.parks.filter(p => keys.some(k => buckets.get(k)[p.id])).map(p => ({ name: p.name, color: p.color })),
+    rows: keys.slice(0, 24).map(k => { const o = buckets.get(k); return { label: bucketLabel(k), tot: Object.values(o).reduce((s2, n) => s2 + n, 0), segs: Object.keys(o).map(pk => ({ n: o[pk], color: park(pk).color })) }; }) };
   SEC.overtime = h; h = "";
 
   // Time per park
@@ -1507,11 +1564,17 @@ function reportRange(){
   const o = { month: "short", day: "numeric", year: "numeric" };
   return a === b ? dLabel(a, o) : dLabel(a, o) + " – " + dLabel(b, o);
 }
-const SHARE_PARTS = [["tiles","📊 Totals"],["highlights","⭐ Highlights"],["most","🏅 Most done"],["bypark","🗺️ By park"],["time","⏱️ Time per park"],["scores","🎯 Scores"],["songs","🎵 Songs"],["waits","⏳ Waits"]];
+const SHARE_NAMES = { tiles: "📊 Totals", compare: "📈 Compare", highlights: "⭐ Highlights", most: "🏅 Most done", checklist: "✅ Checklist", when: "🕐 When you ride", overtime: "📅 Over time",
+  bypark: "🗺️ By park", time: "⏱️ Time per park", scores: "🎯 Scores", songs: "🎵 Songs", waits: "⏳ Waits" };
 let shareSel = null;
+// The sections that can go on the card: only those on the Stats tab you're looking at.
 function shareAvail(){
-  const R = REPORT, has = { tiles: R.tiles.length, highlights: R.recs.length, most: R.top.length, bypark: R.parks.length, time: (R.time || []).length, scores: R.scores.length, songs: R.songs.length, waits: (R.waits || []).length };
-  return SHARE_PARTS.filter(([k]) => has[k]);
+  const R = REPORT, has = { tiles: R.tiles.length, compare: R.compare && R.compare.parts.length, highlights: R.recs.length, most: R.top.length,
+    checklist: R.checklist && R.checklist.total, when: !!R.when, overtime: R.overtime && R.overtime.rows.length,
+    bypark: R.parks.length, time: (R.time || []).length, scores: R.scores.length, songs: R.songs.length, waits: (R.waits || []).length };
+  const t = STAT_TABS.find(x => x[0] === stab) || STAT_TABS[0];
+  const keys = (t[0] === "overview" ? ["tiles"] : []).concat(t[2].filter(k => statAvail(k)));
+  return keys.filter(k => has[k]).map(k => [k, SHARE_NAMES[k]]);
 }
 async function drawReport(sel){
   try { await document.fonts.ready; } catch (e) {}
@@ -1519,6 +1582,7 @@ async function drawReport(sel){
   if (sel) {
     if (!sel.tiles) R.tiles = []; if (!sel.highlights) R.recs = []; if (!sel.most) R.top = []; if (!sel.bypark) R.parks = [];
     if (!sel.time) R.time = []; if (!sel.scores) R.scores = []; if (!sel.songs) R.songs = []; if (!sel.waits) R.waits = [];
+    if (!sel.compare) R.compare = null; if (!sel.checklist) R.checklist = null; if (!sel.when) R.when = null; if (!sel.overtime) R.overtime = null;
   }
   const c = document.createElement("canvas"); c.width = W; c.height = MAXH;
   const x = c.getContext("2d");
@@ -1537,7 +1601,7 @@ async function drawReport(sel){
   const tw = x.measureText("Park Stats").width, tg = x.createLinearGradient(W / 2 - tw / 2, 0, W / 2 + tw / 2, 0);
   tg.addColorStop(0, "#ff4fa3"); tg.addColorStop(0.5, "#ffd23f"); tg.addColorStop(1, "#3de3ff");
   x.fillStyle = tg; x.fillText("Park Stats", W / 2, y + 85); y += 130;
-  x.fillStyle = "#f3efff"; x.font = f(700, 40); x.fillText(R.label, W / 2, y + 20); y += 58;
+  x.fillStyle = "#f3efff"; x.font = f(700, 40); x.fillText(R.tabName ? R.label + " · " + R.tabName : R.label, W / 2, y + 20); y += 58;
   x.fillStyle = "#a59fc4"; x.font = f(400, 30); x.fillText(reportRange(), W / 2, y + 10); y += 60;
   x.textAlign = "left";
   const section = t => { y += 26; x.fillStyle = "#a59fc4"; x.font = f(500, 26); x.letterSpacing = "4px"; x.fillText(t.toUpperCase(), P, y + 26); x.letterSpacing = "0px"; y += 50; };
@@ -1551,6 +1615,13 @@ async function drawReport(sel){
   });
   y += Math.ceil(R.tiles.length / cols) * (tH + gap) - gap + 10;
   if (R.empty) { y += 40; x.fillStyle = "#a59fc4"; x.font = f(400, 32); x.textAlign = "center"; x.fillText("Nothing logged in this period yet.", W / 2, y); x.textAlign = "left"; y += 40; }
+  const wrap = (txt, maxW) => { const out = []; let line = ""; String(txt).split(" ").forEach(w => { const t2 = line ? line + " " + w : w; if (x.measureText(t2).width > maxW && line) { out.push(line); line = w; } else line = t2; }); if (line) out.push(line); return out; };
+  // compare with previous period
+  if (R.compare && R.compare.parts.length) {
+    section("Compared with " + R.compare.label);
+    R.compare.parts.forEach(pt => { rr(P, y, W - 2 * P, 70, 18, "#17142b", "#2e2950"); x.font = f(500, 30); x.fillStyle = pt.dir > 0 ? "#5dff9d" : pt.dir < 0 ? "#ff7a8a" : "#a59fc4"; x.fillText(pt.txt, P + 26, y + 46); y += 84; });
+    y -= 14;
+  }
   // highlights
   if (R.recs.length) {
     section("Highlights");
@@ -1576,6 +1647,49 @@ async function drawReport(sel){
     });
   };
   if (R.top.length) { section(F("shows") ? "Most done" : "Most ridden"); barList(R.top); }
+  if (R.checklist && R.checklist.total) {
+    const ck = R.checklist; section("Ride checklist");
+    x.font = f(700, 40); x.fillStyle = "#f3efff"; x.fillText(ck.done + " of " + ck.total, P, y + 36);
+    const dw = x.measureText(ck.done + " of " + ck.total).width; x.font = f(400, 28); x.fillStyle = "#a59fc4"; x.fillText(" rides done", P + dw, y + 36); y += 60;
+    rr(P, y, W - 2 * P, 18, 9, "#201c3a"); if (ck.done) { const pg = x.createLinearGradient(P, 0, W - P, 0); pg.addColorStop(0, "#ff4fa3"); pg.addColorStop(1, "#ffd23f"); rr(P, y, Math.max(18, (W - 2 * P) * ck.done / ck.total), 18, 9, pg); }
+    y += 46;
+    if (ck.notYet.length) {
+      x.font = f(500, 26); x.fillStyle = "#a59fc4"; x.fillText("Still to ride", P, y + 26); y += 44;
+      ck.notYet.forEach(pk => {
+        x.font = f(700, 28); x.fillStyle = pk.color; x.fillText(pk.name, P, y + 28); y += 40;
+        x.font = f(400, 25); x.fillStyle = "#c9c3e6"; wrap(pk.rides.join("  ·  "), W - 2 * P).forEach(ln => { x.fillText(ln, P, y + 26); y += 36; }); y += 12;
+      });
+    } else { x.font = f(400, 28); x.fillStyle = "#ffd23f"; x.fillText("🏆 Every active ride done this period!", P, y + 28); y += 46; }
+  }
+  const columns = (items, color, h) => {
+    const n = items.length, gapc = 8, cw = (W - 2 * P - gapc * (n - 1)) / n, mx = Math.max(1, ...items.map(i => i.n));
+    items.forEach((it, i) => { const cx = P + i * (cw + gapc), bh = it.n ? Math.max(6, (h - 40) * it.n / mx) : 0;
+      if (bh) rr(cx, y + h - bh, cw, bh, Math.min(8, cw / 2, bh / 2), color); else { x.fillStyle = "#2e2950"; x.fillRect(cx, y + h - 2, cw, 2); }
+      if (it.n) { x.font = f(500, 22); x.fillStyle = "#f3efff"; x.textAlign = "center"; x.fillText(String(it.n), cx + cw / 2, y + h - bh - 10); }
+      if (it.label) { x.font = f(400, 22); x.fillStyle = "#a59fc4"; x.textAlign = "center"; x.fillText(it.label, cx + cw / 2, y + h + 32); }
+      x.textAlign = "left"; });
+    y += h + 50;
+  };
+  if (R.when) {
+    section("When you ride");
+    x.font = f(400, 26); x.fillStyle = "#a59fc4"; x.fillText("Rides by time of day · busiest around " + R.when.peak, P, y + 24); y += 44;
+    columns(R.when.hours, "#3de3ff", 220);
+    x.font = f(400, 26); x.fillStyle = "#a59fc4"; x.fillText("Park days by day of week" + (R.when.fav ? " · favorite: " + R.when.fav : ""), P, y + 24); y += 44;
+    columns(R.when.week, "#ff4fa3", 180);
+  }
+  if (R.overtime && R.overtime.rows.length) {
+    const ot = R.overtime; section("Rides over time");
+    let lx = P; x.font = f(400, 24); ot.legend.forEach(l => { const tw2 = x.measureText(l.name).width; if (lx + tw2 + 40 > W - P) { lx = P; y += 36; } x.fillStyle = l.color; x.beginPath(); x.arc(lx + 9, y + 18, 9, 0, 7); x.fill(); x.fillStyle = "#a59fc4"; x.fillText(l.name, lx + 26, y + 26); lx += tw2 + 56; });
+    y += 54;
+    const LW = 220, NW = 70, BW = W - 2 * P - LW - NW;
+    ot.rows.forEach(rw => {
+      x.font = f(400, 25); x.fillStyle = "#a59fc4"; x.fillText(clip(rw.label, LW - 16), P, y + 26);
+      rr(P + LW, y + 6, BW, 26, 7, "#201c3a");
+      let sx = P + LW; rw.segs.forEach(sg => { const sw = BW * sg.n / ot.max; x.fillStyle = sg.color; x.fillRect(sx, y + 6, sw, 26); sx += sw; });
+      x.textAlign = "right"; x.fillStyle = "#f3efff"; x.fillText(String(rw.tot), W - P, y + 28); x.textAlign = "left";
+      y += 46;
+    });
+  }
   if (R.parks.length) { section("By park"); barList(R.parks); }
   if (R.time && R.time.length) { section("Time per park"); barList(R.time); }
   if (R.scores.length) {
@@ -1627,14 +1741,17 @@ async function shareStats(){
   const parts = shareAvail();
   if (!shareSel) shareSel = {};
   parts.forEach(([k]) => { if (!(k in shareSel)) shareSel[k] = true; });
-  const body = openSheet("Share stats", `<p class="note" style="margin:4px 0 8px">${esc(REPORT.label)} · ${esc(reportRange())}</p>
+  const tabName = (STAT_TABS.find(t => t[0] === stab) || STAT_TABS[0])[1];
+  REPORT.tabName = tabName;
+  if (!parts.length) { openSheet("Share " + tabName, `<p class="note" style="font-size:15px;color:var(--text)">There's nothing on this tab to share for this time period yet.</p><div class="btnrow"><button class="btn" data-act="closeSheet">OK</button></div>`); return; }
+  const body = openSheet("Share " + tabName, `<p class="note" style="margin:4px 0 8px">${esc(REPORT.label)} · ${esc(reportRange())}</p>
     <div class="t" style="margin-bottom:6px">Include on the card:</div>
     <div class="chips" id="shParts" style="flex-wrap:wrap"></div>
     <div id="shPrev" style="margin-top:12px"><p class="note">Making your stats card…</p></div>
     <div class="btnrow"><button class="btn pri" id="shImg">🖼️ Save image</button><button class="btn" id="shPdf">📄 Save PDF</button></div>
-    <p class="note">Tip: press and hold the picture to save or share it too. Change the time period on the Stats tab to share a different range.</p>`);
+    <p class="note">Tip: press and hold the picture to save or share it too. To share something else, switch tabs or time periods on the Stats screen.</p>`);
   let canvas = null, png = null, url = null, gen = 0;
-  const base = "park-stats-" + (REPORT.label || "stats").toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + today();
+  const base = "park-stats-" + (tabName + "-" + (REPORT.label || "stats")).toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + today();
   const allOn = () => parts.every(([k]) => shareSel[k]);
   const drawChips = () => {
     body.querySelector("#shParts").innerHTML = `<button class="chip ${allOn() ? "on" : ""}" data-pk="__all">All</button>` +
@@ -1644,7 +1761,7 @@ async function shareStats(){
     const my = ++gen; drawChips();
     const imgBtns = [body.querySelector("#shImg"), body.querySelector("#shPdf")];
     imgBtns.forEach(b => b.disabled = true);
-    try { canvas = await drawReport(shareSel); } catch (e) { body.querySelector("#shPrev").innerHTML = `<p class="note">Sorry, couldn't make the image on this device.</p>`; return; }
+    const sel = {}; parts.forEach(([k]) => { sel[k] = !!shareSel[k]; }); try { canvas = await drawReport(sel); } catch (e) { body.querySelector("#shPrev").innerHTML = `<p class="note">Sorry, couldn't make the image on this device.</p>`; return; }
     if (my !== gen) return;
     png = await new Promise(r => canvas.toBlob(r, "image/png"));
     if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(png);
@@ -1730,14 +1847,36 @@ function scheduleHeal(){
   healTimers = [140, 450, 1200].map(ms => setTimeout(() => { healViewport(); measureScreen(); }, ms));
   measureScreen();
 }
-// Screen readout used by Settings. Older code calls fitScreen(), so keep the name.
-function fitScreen(){ measureScreen(); }
 ["resize", "orientationchange", "pageshow", "focus"].forEach(ev => window.addEventListener(ev, scheduleHeal));
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") scheduleHeal(); });
 document.addEventListener("focusout", scheduleHeal);
 if (window.visualViewport) visualViewport.addEventListener("resize", () => { if (!typing()) scheduleHeal(); });
+/* Keyboard: home-screen apps don't move fixed pop-ups out of the keyboard's way, so lift the
+   pop-up above the keyboard ourselves and scroll the field being typed in into view. */
+function navHeight(){ const n = document.querySelector("nav"); if (n) document.documentElement.style.setProperty("--navh", n.offsetHeight + "px"); }
+navHeight(); window.addEventListener("resize", navHeight);
+try { new ResizeObserver(navHeight).observe(document.querySelector("nav")); } catch (e) {}
+function keyboardLift(){
+  const vv = window.visualViewport, sh = document.getElementById("sheet"); if (!vv || !sh) return;
+  const gap = Math.round(sh.getBoundingClientRect().bottom - vv.height - vv.offsetTop);
+  const kb = typing() && gap > 40 ? gap : 0;
+  sh.style.setProperty("--kb", kb + "px");
+  const a = document.activeElement, card = sh.querySelector(".sheet-card");
+  if (kb && a && card && card.contains(a)) setTimeout(() => {
+    const cr = card.getBoundingClientRect(), ar = a.getBoundingClientRect();
+    if (ar.bottom > cr.bottom - 12) card.scrollTop += ar.bottom - cr.bottom + 24;
+    else if (ar.top < cr.top + 12) card.scrollTop -= cr.top - ar.top + 24;
+  }, 180);
+}
+if (window.visualViewport) { visualViewport.addEventListener("resize", keyboardLift); visualViewport.addEventListener("scroll", keyboardLift); }
+document.addEventListener("focusin", () => setTimeout(keyboardLift, 60));
+document.addEventListener("focusout", () => setTimeout(keyboardLift, 60));
 scheduleHeal();
 
+/* ---------- offline ---------- */
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+}
 /* ---------- updates ---------- */
 let updateShown = false;
 async function applyUpdate(){
@@ -1851,7 +1990,7 @@ document.addEventListener("click", e => {
   const el = e.target.closest("[data-act]"); if (!el) return;
   const a = el.dataset.act, id = el.dataset.id;
   switch (a) {
-    case "tab": tab = el.dataset.v; if (el.dataset.new) { $("jDate").value = curDay; } $("scroller").scrollTop = 0; render(); break;
+    case "tab": if ($("sheet").classList.contains("show") && el.closest("nav")) closeSheet(); tab = el.dataset.v; if (el.dataset.new) { $("jDate").value = curDay; } $("scroller").scrollTop = 0; render(); break;
     case "closeSheet": closeSheet(); break;
     case "day": curDay = addDays(curDay, +el.dataset.n); render(); break;
     case "park": curPark = el.dataset.k; try { localStorage.setItem(KEY + ".park", curPark); } catch (err) {} render(); break;
@@ -1905,6 +2044,9 @@ document.addEventListener("click", e => {
     case "wipe": confirmBox("Erase every ride, day, pass, ticket, stay and journal entry? Export a backup first if you might want them back.", "Erase everything", () => { S = defaults(); save(); toast("All data erased"); }, "Keep my data", "Erase all data?"); break;
   }
 });
+$("celeNo").onclick = () => $("cele").classList.remove("show");
+$("celeGo").onclick = () => { $("cele").classList.remove("show"); confetti(4000); };
+$("cele").addEventListener("click", e => { if (e.target.id === "cele") $("cele").classList.remove("show"); });
 $("fileIn").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (f) importText(await f.text()); };
 $("dayPick").onchange = () => { if ($("dayPick").value) { curDay = $("dayPick").value; render(); } };
 $("tSteps").onchange = () => {
@@ -1924,9 +2066,9 @@ document.addEventListener("change", e => {
   const sk = e.target.dataset && e.target.dataset.stat;
   if (sk) { S.statsOff = Object.assign({}, S.statsOff, { [sk]: !e.target.checked }); save(); const st = STAT_SECTIONS.find(x => x[0] === sk); toast(st[1].replace(/^\S+\s/, "") + (e.target.checked ? " on" : " off")); return; }
   const fk = e.target.dataset && e.target.dataset.feat;
-  if (fk) { S.features = Object.assign({}, S.features, { [fk]: e.target.checked }); save(); const f = FEATURES.find(x => x[0] === fk); toast(f[1].replace(/^\S+\s/, "") + (e.target.checked ? " on" : " off")); }
+  if (fk) { S.features = Object.assign({}, S.features, { [fk]: e.target.checked }); save(); const f = FEATURES.find(x => x[0] === fk); toast(f[1].replace(/^\S+\s/, "") + (e.target.checked ? " on" : " off")); return; }
+  if (e.target.id === "costMode") { S.costMode = e.target.value; save(); toast(S.costMode === "off" ? "Cost tab hidden" : (S.costMode === "tickets" ? "Tracking tickets" : "Tracking annual pass")); }
 });
-document.addEventListener("change", e => { if (e.target.id === "costMode") { S.costMode = e.target.value; save(); toast(S.costMode === "off" ? "Cost tab hidden" : (S.costMode === "tickets" ? "Tracking tickets" : "Tracking annual pass")); } });
 $("jSearch").oninput = render;
 window.addEventListener("focus", () => { if (tab === "today" && document.activeElement !== $("tSteps")) render(); });
 
