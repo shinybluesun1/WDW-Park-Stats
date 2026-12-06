@@ -133,6 +133,11 @@ label{font-size:13px;color:var(--muted);display:block;margin:12px 0 6px}
 .shareic{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-top:-2px}
 .countdown{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:12px 14px;border-radius:16px;border:1px solid #ffd23f55;background:linear-gradient(120deg,#2b1640,#17142b);color:var(--text);text-align:left;font:inherit;cursor:pointer}
 .countdown .cd-ic{font-size:28px;line-height:1}.countdown b{display:block;font-size:18px}.countdown .t{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.monostrip{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.monostrip span{width:22px;height:12px;border-radius:6px;border:2px solid}
+.monogrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.monobtn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;border-radius:14px;border:1px solid var(--line);background:var(--card2,#201c3a);color:var(--text);font:inherit;font-size:14px}
+.monobtn .stripe{width:100%;height:10px;border-radius:5px;box-shadow:0 0 0 1px #fff3}
+.monobtn.on{border-color:var(--accent)}
 details.more summary{list-style:none;cursor:pointer;color:var(--accent2);font-size:14px;padding:4px 0}
 details.more summary::-webkit-details-marker{display:none}
 nav{flex:none;position:relative;display:flex;background:#100d22;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
@@ -208,6 +213,7 @@ html.standalone{min-height:min(100lvh,calc(100% + env(safe-area-inset-top)))}
     <h2 id="rideHead">What did you ride?</h2>
     <div class="rides" id="rideBtns"></div>
     <div id="showWrap"><h2 id="showHead">🎭 Shows</h2><div class="rides" id="showBtns"></div></div>
+    <div id="transitWrap"><h2>🚝 Getting around</h2><div class="rides" id="transitBtns"></div></div>
     <h2>Logged this day</h2>
     <div class="card"><div class="list" id="dayList"></div>
       <div class="toggle" style="margin-top:10px;border-top:1px solid var(--line);padding-top:12px"><input type="checkbox" id="parkDay"><label for="parkDay" style="margin:0;color:var(--text)" id="parkDayLbl">Count as a park day</label></div>
@@ -271,8 +277,14 @@ html.standalone{min-height:min(100lvh,calc(100% + env(safe-area-inset-top)))}
 (() => {
 "use strict";
 const KEY = "parkStats.v2", OLD_KEY = "cosmicSongTracker.v1";
-const APP_VERSION = "2026-12-04.1";
+const APP_VERSION = "2026-12-06.1";
 const COLORS = ["#ff4fa3","#3de3ff","#ffd23f","#5dff9d","#b78cff","#ff8a3d","#4f8bff","#ff5f5f","#c6ff3d","#3dffd0","#ff9be0","#9aa7ff"];
+const TRANSIT = [["monorail", "🚝", "Monorail"], ["bus", "🚌", "Bus"], ["boat", "⛴️", "Boat"], ["skyliner", "🚡", "Skyliner"]];
+const MONO_DEFAULT = [["Red","#e53935"],["Coral","#ff7f6e"],["Orange","#ff8c1a"],["Gold","#d4a017"],["Yellow","#ffe14d"],["Lime","#a4e83a"],["Green","#2e9d4a"],["Teal","#1fb5ad"],["Blue","#2f6fe0"],["Silver","#c0c4cc"],["Black","#1c1c1c"],["Peach","#ffb38a"]]
+  .map(([name, color]) => ({ id: "mono-" + name.toLowerCase(), name, color }));
+const tMode = m => TRANSIT.find(x => x[0] === m) || TRANSIT[0];
+const monoColor = id => (S.monoColors || []).find(c => c.id === id);
+const transitName = x => x.m === "monorail" && monoColor(x.c) ? "Monorail " + monoColor(x.c).name : tMode(x.m)[2];
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -354,7 +366,7 @@ function defaults(){
     { id: "ak", name: "Animal Kingdom", color: "#5dff9d" },
   ];
   const rides = withLL(defaultRides());
-  return { v: 2, created: Date.now(), catalog: CATALOG, trips: [], parks, rides, log: [], days: {}, passes: [], tickets: [], stays: [], journal: [], costMode: "pass" };
+  return { v: 2, created: Date.now(), catalog: CATALOG, trips: [], parks, rides, log: [], days: {}, passes: [], tickets: [], stays: [], journal: [], transit: [], monoColors: MONO_DEFAULT.map(c => Object.assign({}, c)), costMode: "pass" };
 }
 
 /* ---------- load / save ---------- */
@@ -397,6 +409,11 @@ function sanitize(o){
   o.stays = (o.stays || []).filter(x => x && idOk(x.id) && isD(x.in) && isD(x.out)).map(x => ({ id: x.id, hotel: str(x.hotel, 100), in: x.in, out: x.out, cost: nOrBlank(x.cost), points: nOrBlank(x.points), rating: [1, 2, 3, 4, 5].includes(+x.rating) ? +x.rating : "", notes: str(x.notes, 2000) }));
   o.journal = (o.journal || []).filter(j => j && idOk(j.id) && isD(j.d)).map(j => ({ id: j.id, d: j.d, park: str(j.park, 80), text: str(j.text, 5000), c: +j.c || 0 }));
   if (o.line && !(typeof o.line.r === "string" && isFinite(+o.line.s))) delete o.line;
+  const modes = new Set(TRANSIT.map(x => x[0]));
+  o.transit = (Array.isArray(o.transit) ? o.transit : []).filter(x => x && idOk(x.id) && isD(x.d) && isFinite(+x.t) && modes.has(x.m))
+    .map(x => Object.assign({ id: x.id, t: +x.t, d: x.d, m: x.m }, x.m === "monorail" && idOk(x.c) ? { c: x.c } : {}));
+  o.monoColors = Array.isArray(o.monoColors) ? o.monoColors.filter(c => c && idOk(c.id) && isCol(c.color)).map(c => ({ id: c.id, name: str(c.name, 40) || "Monorail", color: c.color, retired: !!c.retired || undefined }))
+    : MONO_DEFAULT.map(c => Object.assign({}, c));
   return o;
 }
 function normalize(o){
@@ -437,6 +454,7 @@ const FEATURES = [
   ["scores","🎯 Score entry","Ask for your score on score rides"],
   ["hotels","🧳 Trips & hotels","Vacation summaries plus a log of your hotel stays"],
   ["countdown","⏳ Trip countdown","Days until your next hotel stay, on the Today screen"],
+  ["transit","🚝 Getting around","Log monorails (by color), buses, boats and the Skyliner"],
   ["journal","✨ Journal","Magical moments tab"],
   ["celebrate","🎉 Celebrations","Pop-ups for ride milestones and new high scores"],
 ];
@@ -569,6 +587,49 @@ function addLog(rideId, extra, newBest){
   if (count === 25 || count === 50 || (count >= 100 && count % 100 === 0)) wins.push({ title: count + "th " + (r.show ? "time" : "ride") + "!", text: r.show ? `You've seen ${r.name} ${count} times.` : `That's ${r.name} ${count} times.`, short: "🎉 " + count + "th " + (r.show ? "time at " : "ride on ") + r.name + "!" });
   if (newBest) wins.push({ title: "🏆 New high score!", text: `${r.name} · ${num(newBest.score)} beats your old best of ${num(newBest.old)}.`, short: "🏆 New personal best!" });
   if (wins.length) setTimeout(() => celebrate(wins), 500);
+}
+/* ---------- getting around ---------- */
+function addTransit(m, c){
+  const now = new Date();
+  const t = curDay === today() ? now.getTime() : pd(curDay).getTime() + (now.getHours() * 60 + now.getMinutes()) * 60000;
+  const x = Object.assign({ id: uid(), t, d: curDay, m }, c ? { c } : {});
+  S.transit.push(x); save();
+  toast("Logged " + transitName(x), "Undo", () => { S.transit = S.transit.filter(y => y.id !== x.id); save(); });
+}
+function pickMonorail(onPick, cur){
+  const cols = S.monoColors.filter(c => !c.retired || c.id === cur);
+  const body = openSheet("Which monorail?", `<div class="monogrid">${cols.map(c => `<button class="monobtn${c.id === cur ? " on" : ""}" data-c="${esc(c.id)}"><span class="stripe" style="background:${c.color}"></span>${esc(c.name)}</button>`).join("")}</div>
+    <button class="btn wide" data-c="" style="margin-top:12px">Not sure of the color</button>`);
+  body.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { closeSheet(); onPick(b.dataset.c || null); });
+}
+function tapTransit(m){ if (m === "monorail") pickMonorail(c => addTransit("monorail", c)); else addTransit(m); }
+function transitEdit(id){
+  const x = S.transit.find(y => y.id === id); if (!x) return;
+  const hm = new Date(x.t).toTimeString().slice(0, 5);
+  const fields = [{ k: "d", label: "Date", type: "date", value: x.d }, { k: "tm", label: "Time", type: "time", value: hm },
+    { k: "m", label: "Type", type: "select", value: x.m, options: TRANSIT.map(([m, ic, nm]) => [m, ic + " " + nm]) }];
+  if (x.m === "monorail") fields.push({ k: "c", label: "Monorail color", type: "select", value: x.c || "", options: [["", "Not sure"]].concat(S.monoColors.filter(c => !c.retired || c.id === x.c).map(c => [c.id, c.name])) });
+  openForm(tMode(x.m)[1] + " " + transitName(x), fields, v => {
+    const d = /^\d{4}-\d{2}-\d{2}$/.test(v.d) ? v.d : x.d, mm = toMin(v.tm);
+    if (d !== x.d || v.tm !== hm) x.t = pd(d).getTime() + (mm != null ? mm : 0) * 60000; x.d = d; x.m = v.m;
+    if (x.m === "monorail" && v.c) x.c = v.c; else delete x.c;
+    save(); toast("Saved");
+  }, { focus: false, onDelete: () => { S.transit = S.transit.filter(y => y !== x); save(); toast("Deleted", "Undo", () => { S.transit.push(x); save(); }); }, deleteMsg: "Delete this " + tMode(x.m)[2].toLowerCase() + " trip?" });
+}
+function monoForm(c){
+  const isNew = !c; c = c || { name: "", color: "#888888" };
+  openForm(isNew ? "Add monorail color" : "Edit " + c.name, [
+    { k: "name", label: "Name", value: c.name, req: true, placeholder: "e.g. Purple" },
+    { k: "color", label: "Stripe color", type: "color", value: c.color },
+  ].concat(isNew ? [] : [{ k: "retired", label: "Retired (hide from the list, keep my history)", type: "check", value: !!c.retired }]), v => {
+    const color = /^#[0-9a-fA-F]{6}$/.test(v.color) ? v.color : c.color;
+    if (isNew) S.monoColors.push({ id: uid(), name: v.name, color }); else { c.name = v.name; c.color = color; if (v.retired) c.retired = true; else delete c.retired; }
+    save();
+  }, { focus: isNew, onDelete: isNew ? null : () => {
+      const used = S.transit.filter(x => x.c === c.id).length;
+      if (used) { c.retired = true; save(); toast(c.name + " retired (it's in your history)"); return; }
+      S.monoColors = S.monoColors.filter(y => y !== c); save();
+    }, deleteMsg: "Remove " + c.name + "?" });
 }
 /* ---------- celebrations ---------- */
 function celebrate(wins){
@@ -810,11 +871,18 @@ function renderToday(){
       ${dayCounts[r.id] ? `<span class="n">${dayCounts[r.id]}</span>` : ""}</button>`).join("")
     : `<div class="empty" style="grid-column:1/-1">No rides for this park yet. Add some in ⚙️ Settings.</div>`;
 
-  $("dayList").innerHTML = entries.length ? entries.map(e => {
+  const trDay = F("transit") ? S.transit.filter(x => x.d === curDay) : [];
+  $("transitWrap").style.display = F("transit") ? "" : "none";
+  if (F("transit")) $("transitBtns").innerHTML = TRANSIT.map(([m, ic, nm]) => { const n = trDay.filter(x => x.m === m).length;
+    return `<button class="ridebtn" data-act="transit" data-m="${m}">${ic} ${nm}${m === "monorail" ? '<span class="k">🎨 pick the color</span>' : ""}${n ? `<span class="n">${n}</span>` : ""}</button>`; }).join("");
+  const rows = entries.map(e => ({ t: e.t, e })).concat(trDay.map(x => ({ t: x.t, x }))).sort((p1, p2) => p1.t - p2.t);
+  $("dayList").innerHTML = rows.length ? rows.map(({ e, x }) => {
+    if (x) { const mc = x.m === "monorail" && monoColor(x.c);
+      return `<div class="li tap" data-act="transitEdit" data-id="${esc(x.id)}"><span class="dot" style="background:${mc ? mc.color : "var(--muted)"};${mc ? "box-shadow:0 0 0 1px #fff4" : ""}"></span><div class="grow"><div>${tMode(x.m)[1]} ${esc(transitName(x))}</div><div class="t">${tLabel(x.t)} · getting around</div></div><span class="chev">›</span></div>`; }
     const r = ride(e.r), sg = e.song ? songOf(r, e.song) : null;
     const wt = e.w && F("waits") ? ` · ⏳ ${e.w.p ? "posted " + e.w.p + " → " : ""}${fmtMin(e.w.b)}` : (e.ll && F("waits") ? " · ⚡ LL" : "");
     return `<div class="li tap" data-act="logEdit" data-id="${esc(e.id)}"><span class="dot" style="background:${park(r.park).color}"></span><div class="grow"><div>${esc(r.name)}</div>
-      <div class="t">${tLabel(e.t)}${sg && F("songs") ? " · 🎵 " + esc(sg.name) : ""}${e.score != null && F("scores") ? " · 🎯 " + num(e.score) + (e.biv ? " 🏆" : "") : ""}${wt}</div></div>
+      <div class="t">${tLabel(e.t)}${sg && F("songs") ? " · 🎵 " + esc(sg.name) : ""}${e.score != null && F("scores") ? " · 🎯 " + num(e.score) + (e.biv ? " · 🏆 best in vehicle" : "") : ""}${wt}</div></div>
       <span class="chev">›</span></div>`;
   }).join("") : `<div class="empty">Nothing logged ${curDay === today() ? "yet today" : "this day"}.</div>`;
   const auto = entries.length > 0;
@@ -887,19 +955,19 @@ const SET_TABS = [["features", "Features"], ["stats", "Stats"], ["rides", "Rides
 const STAT_TABS = [
   ["overview", "Overview", ["compare", "highlights"]],
   ["rides", "Rides", ["most", "checklist", "when", "overtime"]],
-  ["parks", "Parks & time", ["bypark", "time"]],
+  ["parks", "Parks & time", ["bypark", "time", "transit"]],
   ["fun", "Scores & songs", ["scores", "songs"]],
   ["waits", "Waits", ["waits"]],
 ];
 const STAT_SECTIONS = [
   ["compare", "📈 Compare to previous period", "Overview"], ["highlights", "⭐ Highlights", "Overview"],
   ["most", "🏅 Most done", "Rides"], ["checklist", "✅ Ride checklist", "Rides"], ["when", "🕐 When you ride", "Rides"], ["overtime", "📅 Rides over time", "Rides"],
-  ["bypark", "🗺️ By park", "Parks & time"], ["time", "⏱️ Time per park", "Parks & time · needs arrive & leave times"],
+  ["bypark", "🗺️ By park", "Parks & time"], ["time", "⏱️ Time per park", "Parks & time · needs arrive & leave times"], ["transit", "🚝 Getting around", "Parks & time · needs Getting around"],
   ["scores", "🎯 Scores", "Scores & songs · needs score entry"], ["songs", "🎵 Songs", "Scores & songs · needs song picking"],
   ["waits", "⏳ Standby waits", "Waits · needs standby wait times"],
 ];
 const statOn = k => !(S.statsOff && S.statsOff[k]);
-const statAvail = k => statOn(k) && (k !== "time" || F("visits")) && (k !== "scores" || F("scores")) && (k !== "songs" || F("songs")) && (k !== "waits" || F("waits"));
+const statAvail = k => statOn(k) && (k !== "time" || F("visits")) && (k !== "scores" || F("scores")) && (k !== "songs" || F("songs")) && (k !== "waits" || F("waits")) && (k !== "transit" || F("transit"));
 function renderStats(){
   const cp = currentPass();
   const P = [["7d","7 days"],["30d","30 days"],["month","This month"],["year","This year"]].concat(cp && S.costMode === "pass" ? [["pass","Current pass"]] : []).concat([["all","All time"],["custom","Custom"]]).concat(S.trips.length && F("hotels") ? [["trip","🧳 Trip"]] : []);
@@ -921,7 +989,7 @@ function renderStats(){
   if (F("visits")) tiles.push([hrs ? (Math.round(hrs * 10) / 10).toLocaleString() : "–", "hours in parks"], [hDays ? fmtH(hrs / hDays) : "–", "avg park day"], [hrs ? (L.length / hrs).toFixed(1) : "–", "rides / hour"]);
   if (F("steps")) tiles.push([steps ? num(steps) : "–", "steps"], [stepDays.length ? num(steps / stepDays.length) : "–", "avg steps / day"], [bestStep ? num(S.days[bestStep].steps) : "–", bestStep ? "best: " + dLabel(bestStep, { month: "short", day: "numeric" }) : "best steps day"]);
   $("statTiles").innerHTML = tiles.map(([v, l]) => `<div class="stat"><b>${v}</b><span>${esc(l)}</span></div>`).join("");
-  REPORT = { compare: null, checklist: null, when: null, overtime: null, label: period === "trip" && curTrip() ? curTrip().name : (P.find(x => x[0] === period) || [])[1] || "", a, b, tiles, recs: [], top: [], parks: [], scores: [], songs: [], empty: !L.length && !pdays.size };
+  REPORT = { compare: null, checklist: null, when: null, overtime: null, transit: null, label: period === "trip" && curTrip() ? curTrip().name : (P.find(x => x[0] === period) || [])[1] || "", a, b, tiles, recs: [], top: [], parks: [], scores: [], songs: [], empty: !L.length && !pdays.size };
   const prev = prevRange(a, b);
 
   let h = ""; const SEC = {};
@@ -929,7 +997,8 @@ function renderStats(){
   if (!tabs.some(t => t[0] === stab)) stab = "overview";
   chips($("statTabs"), tabs.map(t => [t[0], t[1]]), stab, "stab");
   $("statTiles").style.display = stab === "overview" ? "" : "none";
-  if (!L.length && !pdays.size) { $("statBody").innerHTML = `<div class="card empty" style="margin-top:14px">Nothing logged in this period yet.</div>`; return; }
+  const TR = F("transit") ? S.transit.filter(x => x.d >= a && x.d <= b) : [];
+  if (!L.length && !pdays.size && !TR.length) { $("statBody").innerHTML = `<div class="card empty" style="margin-top:14px">Nothing logged in this period yet.</div>`; return; }
 
   // Compare with previous period
   if (prev) {
@@ -1025,9 +1094,9 @@ function renderStats(){
     const bestE = sc.find(e => e.score === best);
     const recent = sc.slice(-10).reverse();
     h += `<h2>${esc(r.name)}</h2><div class="card"><div class="stats">
-      <div class="stat sm"><b style="color:var(--gold)">${num(best)}</b><span>best · ${dLabel(bestE.d, { month: "short", day: "numeric" })}</span></div>
+      <div class="stat sm"><b style="color:var(--gold)">${num(best)}</b><span>high score · ${dLabel(bestE.d, { month: "short", day: "numeric" })}</span></div>
       <div class="stat sm"><b>${num(avg)}</b><span>average</span></div><div class="stat sm"><b>${num(vals[vals.length - 1])}</b><span>last of ${vals.length}</span></div></div>
-      <div style="margin-top:6px">${bars(recent.map(e => ({ label: dLabel(e.d, { month: "short", day: "numeric" }) + (e.score === best ? " ⭐ best" : "") + (e.biv ? " 🏆" : ""), n: e.score, color: e.score === best ? "var(--gold)" : "var(--accent2)", right: num(e.score) })))}</div>
+      <div style="margin-top:6px">${bars(recent.map(e => ({ label: dLabel(e.d, { month: "short", day: "numeric" }) + (e.score === best ? " ⭐ high score" : "") + (e.biv ? " 🏆 best in vehicle" : ""), n: e.score, color: e.score === best ? "var(--gold)" : "var(--accent2)", right: num(e.score) })))}</div>
       ${bivAll.length ? `<div class="rec" style="margin-top:10px"><b style="color:var(--gold)">🏆 ${bivN} of ${bivAll.length}</b><span>best in vehicle · ${Math.round(bivN / bivAll.length * 100)}% win rate</span></div>` : ""}
       <p class="note" style="margin:4px 0 0">Last ${recent.length} scores, newest first.${vals.length >= 6 ? (() => { const l5 = vals.slice(-5), e5 = vals.slice(0, -5); const la = l5.reduce((s, v) => s + v, 0) / 5, ea = e5.reduce((s, v) => s + v, 0) / e5.length; const pct = Math.round((la - ea) / ea * 100); return ` Your last 5 average <b class="${pct >= 0 ? "up" : "down"}">${pct >= 0 ? "+" : ""}${pct}%</b> vs. before.`; })() : ""}</p></div>`;
   });
@@ -1120,6 +1189,21 @@ function renderStats(){
     }
   }
 
+  // getting around
+  if (TR.length) {
+    const modeRows = TRANSIT.map(([m, ic, nm]) => ({ label: ic + " " + nm, n: TR.filter(x => x.m === m).length, color: "var(--accent2)" })).filter(r => r.n);
+    const mono = TR.filter(x => x.m === "monorail"), cc = {}; mono.forEach(x => { const k = monoColor(x.c) ? x.c : "?"; cc[k] = (cc[k] || 0) + 1; });
+    const colorRows = Object.keys(cc).map(k => { const c = monoColor(k); return { label: c ? c.name : "Not sure", n: cc[k], color: c ? c.color : "#5c5680" }; }).sort((p1, p2) => p2.n - p1.n);
+    const active = S.monoColors.filter(c => !c.retired), gotP = new Set(mono.map(x => x.c).filter(k => monoColor(k))), gotAll = new Set(S.transit.filter(x => x.m === "monorail" && monoColor(x.c)).map(x => x.c));
+    const collected = active.filter(c => gotAll.has(c.id)).length;
+    h = `<h2>Getting around</h2><div class="card"><div class="stats"><div class="stat sm"><b>${num(TR.length)}</b><span>${TR.length === 1 ? "trip" : "trips"}</span></div><div class="stat sm"><b style="color:var(--gold)">${gotP.size}</b><span>monorail ${gotP.size === 1 ? "color" : "colors"}</span></div></div>
+      <div style="margin-top:6px">${bars(modeRows.map(r => Object.assign({}, r, { right: num(r.n) })))}</div>
+      ${colorRows.length ? `<h3 style="margin:14px 0 4px;font-size:14px;color:var(--muted)">Monorail colors</h3>${bars(colorRows.map(r => Object.assign({}, r, { right: num(r.n) })))}` : ""}
+      ${active.length ? `<div class="rec" style="margin-top:10px"><b style="color:var(--gold)">🚝 ${collected} of ${active.length}</b><span>monorail colors ridden, all time${collected === active.length ? " · full set! 🎉" : ""}</span></div>
+      <div class="monostrip">${active.map(c => `<span title="${esc(c.name)}" style="background:${gotAll.has(c.id) ? c.color : "transparent"};border-color:${/^#(1|2|0)/.test(c.color) ? "#6b6590" : c.color}"></span>`).join("")}</div>` : ""}</div>`;
+    REPORT.transit = { total: TR.length, modes: modeRows.map(r => ({ label: r.label, n: r.n, color: "#3de3ff" })), colors: colorRows, collected, of: active.length, set: active.map(c => ({ color: c.color, got: gotAll.has(c.id) })) };
+    SEC.transit = h; h = "";
+  }
   // hidden sections stay out of the share card too
   if (!statOn("waits")) REPORT.waits = [];
   if (!statOn("highlights")) REPORT.recs = [];
@@ -1401,6 +1485,7 @@ function renderSettings(){
     h += `<details class="card parkfold" data-park="${esc(p.id)}" ${openParks.has(p.id) ? "open" : ""}><summary><span class="dot" style="background:${p.color}"></span><b style="color:${p.color}">${esc(p.name)}</b><span class="t" style="margin-left:auto">${rs.filter(r => !r.retired).length} active${rs.some(r => r.retired) ? " · " + rs.filter(r => r.retired).length + " retired" : ""}</span><span class="chev">›</span></summary><div class="list" style="margin-top:6px">${rs.map(r => `<div class="li"><div class="grow"><div>${r.show ? "🎭 " : ""}${r.kind === "song" ? "🎵 " : r.kind === "score" ? "🎯 " : ""}${esc(r.name)}${r.retired ? '<span class="tag">retired</span>' : ""}</div><div class="t">${counts[r.id] || 0} rides${r.kind === "song" ? " · " + r.songs.filter(s => !s.retired).length + " songs" : ""}</div></div>
       ${r.kind === "song" ? `<button class="btn sm" data-act="songs" data-id="${esc(r.id)}">Songs</button>` : ""}<button class="btn sm" data-act="rideEdit" data-id="${esc(r.id)}">Edit</button></div>`).join("")}</div></details>`;
   });
+  if (F("transit")) h += `<h2>Monorail colors <button class="btn sm" data-act="monoAdd">+ Add</button></h2><p class="note" style="margin:-4px 4px 10px">Edit these if Disney adds, repaints or retires a train.</p><div class="card"><div class="list">${S.monoColors.map(c => `<div class="li tap" data-act="monoEdit" data-id="${esc(c.id)}"><span class="dot" style="background:${c.color};box-shadow:0 0 0 1px #fff4"></span><div class="grow"><div>${esc(c.name)}${c.retired ? ' <span class="t">· retired</span>' : ""}</div></div><span class="chev">›</span></div>`).join("")}</div></div>`;
   T.rides += h; h = "";
   h += `<h2>Backup &amp; new phone</h2><div class="card"><p class="note" style="margin-top:0">Everything is saved on this phone only. Export a backup now and then — tap Export, then "Save to Files" or email it to yourself. On a new phone, open the app and Import that file. Backups from your old song tracker work here too.</p>
     <div class="btnrow" style="margin-top:4px"><button class="btn" data-act="export">Export</button><button class="btn" data-act="import">Import</button><button class="btn" data-act="copy">Copy text</button></div>
@@ -1538,7 +1623,7 @@ function importText(txt){
     body.querySelector("#imReplace").onclick = () => { delete o.app; delete o.exportedAt; S = o; closeSheet(); save(); toast("Backup restored"); };
     body.querySelector("#imMerge").onclick = () => {
       const mergeArr = (k) => { const have = new Set(S[k].map(x => x.id)); o[k].forEach(x => { if (x && x.id && !have.has(x.id)) S[k].push(x); }); };
-      mergeArr("parks"); mergeArr("rides"); mergeArr("log"); mergeArr("passes"); mergeArr("tickets"); mergeArr("trips"); mergeArr("stays"); mergeArr("journal");
+      mergeArr("parks"); mergeArr("rides"); mergeArr("log"); mergeArr("passes"); mergeArr("tickets"); mergeArr("trips"); mergeArr("stays"); mergeArr("journal"); mergeArr("transit"); mergeArr("monoColors");
       o.rides.forEach(r => { const mine = S.rides.find(x => x.id === r.id); if (mine && mine !== r) { const hs = new Set(mine.songs.map(s => s.id)); r.songs.forEach(s => { if (!hs.has(s.id)) mine.songs.push(s); }); } });
       Object.keys(o.days).forEach(d => {
         const a = S.days[d], b2 = o.days[d];
@@ -1565,13 +1650,13 @@ function reportRange(){
   return a === b ? dLabel(a, o) : dLabel(a, o) + " – " + dLabel(b, o);
 }
 const SHARE_NAMES = { tiles: "📊 Totals", compare: "📈 Compare", highlights: "⭐ Highlights", most: "🏅 Most done", checklist: "✅ Checklist", when: "🕐 When you ride", overtime: "📅 Over time",
-  bypark: "🗺️ By park", time: "⏱️ Time per park", scores: "🎯 Scores", songs: "🎵 Songs", waits: "⏳ Waits" };
+  bypark: "🗺️ By park", time: "⏱️ Time per park", transit: "🚝 Getting around", scores: "🎯 Scores", songs: "🎵 Songs", waits: "⏳ Waits" };
 let shareSel = null;
 // The sections that can go on the card: only those on the Stats tab you're looking at.
 function shareAvail(){
   const R = REPORT, has = { tiles: R.tiles.length, compare: R.compare && R.compare.parts.length, highlights: R.recs.length, most: R.top.length,
     checklist: R.checklist && R.checklist.total, when: !!R.when, overtime: R.overtime && R.overtime.rows.length,
-    bypark: R.parks.length, time: (R.time || []).length, scores: R.scores.length, songs: R.songs.length, waits: (R.waits || []).length };
+    bypark: R.parks.length, time: (R.time || []).length, transit: R.transit && R.transit.total, scores: R.scores.length, songs: R.songs.length, waits: (R.waits || []).length };
   const t = STAT_TABS.find(x => x[0] === stab) || STAT_TABS[0];
   const keys = (t[0] === "overview" ? ["tiles"] : []).concat(t[2].filter(k => statAvail(k)));
   return keys.filter(k => has[k]).map(k => [k, SHARE_NAMES[k]]);
@@ -1582,7 +1667,7 @@ async function drawReport(sel){
   if (sel) {
     if (!sel.tiles) R.tiles = []; if (!sel.highlights) R.recs = []; if (!sel.most) R.top = []; if (!sel.bypark) R.parks = [];
     if (!sel.time) R.time = []; if (!sel.scores) R.scores = []; if (!sel.songs) R.songs = []; if (!sel.waits) R.waits = [];
-    if (!sel.compare) R.compare = null; if (!sel.checklist) R.checklist = null; if (!sel.when) R.when = null; if (!sel.overtime) R.overtime = null;
+    if (!sel.compare) R.compare = null; if (!sel.checklist) R.checklist = null; if (!sel.when) R.when = null; if (!sel.overtime) R.overtime = null; if (!sel.transit) R.transit = null;
   }
   const c = document.createElement("canvas"); c.width = W; c.height = MAXH;
   const x = c.getContext("2d");
@@ -1647,6 +1732,7 @@ async function drawReport(sel){
     });
   };
   if (R.top.length) { section(F("shows") ? "Most done" : "Most ridden"); barList(R.top); }
+
   if (R.checklist && R.checklist.total) {
     const ck = R.checklist; section("Ride checklist");
     x.font = f(700, 40); x.fillStyle = "#f3efff"; x.fillText(ck.done + " of " + ck.total, P, y + 36);
@@ -1692,12 +1778,22 @@ async function drawReport(sel){
   }
   if (R.parks.length) { section("By park"); barList(R.parks); }
   if (R.time && R.time.length) { section("Time per park"); barList(R.time); }
-  if (R.scores.length) {
+  if (R.transit && R.transit.total) {
+    const tr = R.transit; section("Getting around");
+    barList(tr.modes);
+    if (tr.colors.length) { x.font = f(500, 26); x.fillStyle = "#a59fc4"; x.fillText("Monorail colors", P, y + 24); y += 44; barList(tr.colors); }
+    if (tr.of) {
+      x.font = f(700, 34); x.fillStyle = "#ffd23f"; x.fillText("🚝 " + tr.collected + " of " + tr.of + " colors ridden", P, y + 32); y += 54;
+      const sw = Math.min(64, (W - 2 * P - 10 * (tr.set.length - 1)) / tr.set.length);
+      tr.set.forEach((c, i) => { const sx = P + i * (sw + 10); x.lineWidth = 4; x.strokeStyle = /^#(1|2|0)/.test(c.color) ? "#6b6590" : c.color; x.beginPath(); x.roundRect ? x.roundRect(sx, y, sw, 24, 12) : x.rect(sx, y, sw, 24); x.stroke(); if (c.got) { x.fillStyle = c.color; x.fill(); } });
+      y += 50;
+    }
+  }  if (R.scores.length) {
     section("Scores");
     R.scores.forEach(sc => {
       rr(P, y, W - 2 * P, 120, 22, "#17142b", "#2e2950");
       x.font = f(700, 30); x.fillStyle = "#f3efff"; x.fillText(clip(sc.name, W - 2 * P - 48), P + 24, y + 48);
-      x.font = f(400, 26); x.fillStyle = "#ffd23f"; const bt = "Best " + num(sc.best); x.fillText(bt, P + 24, y + 92);
+      x.font = f(400, 26); x.fillStyle = "#ffd23f"; const bt = "High score " + num(sc.best); x.fillText(bt, P + 24, y + 92);
       const bw = x.measureText(bt).width; x.fillStyle = "#a59fc4"; x.fillText(clip("  ·  Avg " + num(sc.avg) + "  ·  " + sc.count + " scores" + (sc.biv && sc.biv[1] ? "  ·  🏆 " + sc.biv[0] + "/" + sc.biv[1] + " best in vehicle" : ""), W - 2 * P - 48 - bw), P + 24 + bw, y + 92);
       y += 140;
     });
@@ -1998,6 +2094,10 @@ document.addEventListener("click", e => {
     case "lineBoard": lineBoard(); break;
     case "lineMenu": lineMenu(); break;
     case "logEdit": logEdit(id); break;
+    case "transit": tapTransit(el.dataset.m); break;
+    case "transitEdit": transitEdit(id); break;
+    case "monoAdd": monoForm(); break;
+    case "monoEdit": monoForm(S.monoColors.find(c => c.id === id)); break;
     case "period": period = el.dataset.k; render(); break;
     case "sstab": sstab = el.dataset.k; $("scroller").scrollTop = 0; render(); break;
     case "stab": stab = el.dataset.k; $("scroller").scrollTop = 0; render(); break;
