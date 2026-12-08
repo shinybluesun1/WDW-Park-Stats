@@ -277,7 +277,7 @@ html.standalone{min-height:min(100lvh,calc(100% + env(safe-area-inset-top)))}
 (() => {
 "use strict";
 const KEY = "parkStats.v2", OLD_KEY = "cosmicSongTracker.v1";
-const APP_VERSION = "2026-12-06.1";
+const APP_VERSION = "2026-12-07.1";
 const COLORS = ["#ff4fa3","#3de3ff","#ffd23f","#5dff9d","#b78cff","#ff8a3d","#4f8bff","#ff5f5f","#c6ff3d","#3dffd0","#ff9be0","#9aa7ff"];
 const TRANSIT = [["monorail", "🚝", "Monorail"], ["bus", "🚌", "Bus"], ["boat", "⛴️", "Boat"], ["skyliner", "🚡", "Skyliner"]];
 const MONO_DEFAULT = [["Red","#e53935"],["Coral","#ff7f6e"],["Orange","#ff8c1a"],["Gold","#d4a017"],["Yellow","#ffe14d"],["Lime","#a4e83a"],["Green","#2e9d4a"],["Teal","#1fb5ad"],["Blue","#2f6fe0"],["Silver","#c0c4cc"],["Black","#1c1c1c"],["Peach","#ffb38a"]]
@@ -589,12 +589,16 @@ function addLog(rideId, extra, newBest){
   if (wins.length) setTimeout(() => celebrate(wins), 500);
 }
 /* ---------- getting around ---------- */
+const PEACH = ["Peach. We're so sorry for your loss.", "Monorail Peach. Thoughts and prayers.", "Peach again? Our deepest condolences.",
+  "In these difficult times, remember: it still gets you there.", "Peach has been logged. Take all the time you need."];
+const isPeach = c => { const mc = monoColor(c); return !!mc && /peach/i.test(mc.name); };
+const peachMsg = () => PEACH[Math.floor(Math.random() * PEACH.length)];
 function addTransit(m, c){
   const now = new Date();
   const t = curDay === today() ? now.getTime() : pd(curDay).getTime() + (now.getHours() * 60 + now.getMinutes()) * 60000;
   const x = Object.assign({ id: uid(), t, d: curDay, m }, c ? { c } : {});
   S.transit.push(x); save();
-  toast("Logged " + transitName(x), "Undo", () => { S.transit = S.transit.filter(y => y.id !== x.id); save(); });
+  toast(m === "monorail" && isPeach(c) ? "🍑 " + peachMsg() : "Logged " + transitName(x), "Undo", () => { S.transit = S.transit.filter(y => y.id !== x.id); save(); });
 }
 function pickMonorail(onPick, cur){
   const cols = S.monoColors.filter(c => !c.retired || c.id === cur);
@@ -612,8 +616,9 @@ function transitEdit(id){
   openForm(tMode(x.m)[1] + " " + transitName(x), fields, v => {
     const d = /^\d{4}-\d{2}-\d{2}$/.test(v.d) ? v.d : x.d, mm = toMin(v.tm);
     if (d !== x.d || v.tm !== hm) x.t = pd(d).getTime() + (mm != null ? mm : 0) * 60000; x.d = d; x.m = v.m;
+    const wasPeach = x.m === "monorail" && isPeach(x.c);
     if (x.m === "monorail" && v.c) x.c = v.c; else delete x.c;
-    save(); toast("Saved");
+    save(); toast(!wasPeach && x.m === "monorail" && isPeach(x.c) ? "🍑 " + peachMsg() : "Saved");
   }, { focus: false, onDelete: () => { S.transit = S.transit.filter(y => y !== x); save(); toast("Deleted", "Undo", () => { S.transit.push(x); save(); }); }, deleteMsg: "Delete this " + tMode(x.m)[2].toLowerCase() + " trip?" });
 }
 function monoForm(c){
